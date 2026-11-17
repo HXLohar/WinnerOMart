@@ -1,7 +1,7 @@
-"""Check the uniform-coin-rate constraint before proposing elevator-only tuning.
+"""Recalculate the earlier 3.955% alternative beside the current live rules.
 
 Run: python -m tools.propose_bonus_tuning
-The earlier floor-specific coin-rate proposal is withdrawn; no live rules change.
+This historical alternative is not applied; live rules now use 4.5% coins.
 """
 from itertools import combinations
 import json
@@ -42,7 +42,7 @@ def proposal():
     }
     return {
         'applied_to_game': False,
-        'status': 'sixth_floor_targets_met_with_middle_floor_tradeoff',
+        'status': 'historical_alternative_not_applied',
         'uniform_coin_chance': C.COIN_CHANCE,
         'candidate_uniform_coin_chance': coin_chance,
         'candidate_elevators': elevators,

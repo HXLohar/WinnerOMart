@@ -15,10 +15,14 @@ class BonusOddsTests(unittest.TestCase):
         self.assertFalse(result['applied_to_game'])
         self.assertEqual(C.ELEVATORS, elevators)
         self.assertEqual(calculate(), before)
-        self.assertEqual(result['status'], 'sixth_floor_targets_met_with_middle_floor_tradeoff')
-        self.assertEqual(result['uniform_coin_chance'], .0525)
-        self.assertAlmostEqual(result['sixth_floor_lower_bounds'][5], .499815308, places=9)
-        self.assertGreater(result['sixth_floor_lower_bounds'][5], .35)
+        self.assertEqual(result['status'], 'historical_alternative_not_applied')
+        self.assertEqual(result['uniform_coin_chance'], .045)
+        self.assertAlmostEqual(result['sixth_floor_lower_bounds'][5], safe_elevator_lower_bound(5, .045))
+
+    def test_current_four_point_five_percent_sixth_floor_odds(self):
+        result = calculate()
+        for scatters, expected in ((3, .120536548389), (4, .240146173373), (5, .419759627288)):
+            self.assertAlmostEqual(result[scatters]['visits'][6], expected, places=11)
 
     def test_candidate_meets_prioritized_targets_with_one_coin_rate(self):
         result = proposal()

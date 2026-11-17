@@ -32,165 +32,241 @@
       "unconditional_gross_contribution": 0.005779618011522365
     },
     "5": {
-      "gross_ev": 56.29708293324938,
-      "net_ev": 55.29708293324938,
+      "gross_ev": 29.77002149438245,
+      "net_ev": 28.77002149438245,
       "line_ev": 0.1774083593215469,
-      "wheel_ev": 56.11967457392783,
-      "unconditional_gross_contribution": 0.11259416586649876
+      "wheel_ev": 29.592613135060905,
+      "unconditional_gross_contribution": 0.059540042988764905
     }
   },
   "wheel": [
     {
       "upgrades": 0,
-      "gross_ev": 33.8818359375,
-      "center_ev": 2500.0
+      "gross_ev": 22.419921875,
+      "center_ev": 1600.0
     },
     {
       "upgrades": 1,
-      "gross_ev": 84.7185071872572,
-      "center_ev": 2875.0
+      "gross_ev": 55.64470668220669,
+      "center_ev": 1840.0
     },
     {
       "upgrades": 2,
-      "gross_ev": 187.33442655308355,
-      "center_ev": 3250.0
+      "gross_ev": 122.68213247203879,
+      "center_ev": 2080.0
     },
     {
       "upgrades": 3,
-      "gross_ev": 332.9567134633148,
-      "center_ev": 3624.9999999999995
+      "gross_ev": 217.59808580411905,
+      "center_ev": 2320.0
     },
     {
       "upgrades": 4,
-      "gross_ev": 487.7560265606381,
-      "center_ev": 3998.7343749999995
+      "gross_ev": 318.2192503592452,
+      "center_ev": 2559.1899999999996
     },
     {
       "upgrades": 5,
-      "gross_ev": 605.8045962627925,
-      "center_ev": 4369.241406249999
+      "gross_ev": 394.8542402625593,
+      "center_ev": 2796.314499999999
     },
     {
       "upgrades": 6,
-      "gross_ev": 693.2054414298752,
-      "center_ev": 4734.261953124998
+      "gross_ev": 451.689330235512,
+      "center_ev": 3029.927649999999
     },
     {
       "upgrades": 7,
-      "gross_ev": 766.4703246902295,
-      "center_ev": 5091.509980468749
+      "gross_ev": 499.55520586581156,
+      "center_ev": 3258.5663874999996
     },
     {
       "upgrades": 8,
-      "gross_ev": 825.0935569026681,
-      "center_ev": 5438.848045410155
+      "gross_ev": 537.8254552451127,
+      "center_ev": 3480.8627490624995
     }
   ],
-  "wheel_validation": {
-    "paths": 30000,
-    "seed": 2026111701,
-    "method": "engine upgrades; integrate final fair-wheel prize exactly",
-    "results": [
-      {
-        "upgrades": 0,
-        "observed_conditional_mean": 33.8818359375,
-        "analytic_ev": 33.8818359375,
-        "standard_error": 0.0,
-        "z_score": 0
-      },
-      {
-        "upgrades": 1,
-        "observed_conditional_mean": 84.79436585286459,
-        "analytic_ev": 84.7185071872572,
-        "standard_error": 0.06562729715740012,
-        "z_score": 1.1559011096471876
-      },
-      {
-        "upgrades": 2,
-        "observed_conditional_mean": 187.59476857096354,
-        "analytic_ev": 187.33442655308355,
-        "standard_error": 0.20875180441727556,
-        "z_score": 1.2471366108989055
-      },
-      {
-        "upgrades": 3,
-        "observed_conditional_mean": 333.4342293863932,
-        "analytic_ev": 332.9567134633148,
-        "standard_error": 0.44571755473034436,
-        "z_score": 1.0713419698429403
-      },
-      {
-        "upgrades": 4,
-        "observed_conditional_mean": 488.093359375,
-        "analytic_ev": 487.7560265606381,
-        "standard_error": 0.6877987893011462,
-        "z_score": 0.49045275974483077
-      },
-      {
-        "upgrades": 5,
-        "observed_conditional_mean": 607.0105703125,
-        "analytic_ev": 605.8045962627925,
-        "standard_error": 0.8687831673516834,
-        "z_score": 1.3881185720755504
-      },
-      {
-        "upgrades": 6,
-        "observed_conditional_mean": 694.040258984375,
-        "analytic_ev": 693.2054414298752,
-        "standard_error": 0.9992760099014414,
-        "z_score": 0.8354223920397011
-      },
-      {
-        "upgrades": 7,
-        "observed_conditional_mean": 767.0686171875,
-        "analytic_ev": 766.4703246902295,
-        "standard_error": 1.0918745835986938,
-        "z_score": 0.54794983440181
-      },
-      {
-        "upgrades": 8,
-        "observed_conditional_mean": 826.1599609375,
-        "analytic_ev": 825.0935569026681,
-        "standard_error": 1.157008201932176,
-        "z_score": 0.9216909897882373
-      }
-    ]
-  },
-  "feature_validation": {
-    "samples_per_feature": 20000,
-    "seed_formula": "2026111702 + feature",
+  "main_wheel": [
+    {
+      "upgrades": 0,
+      "gross_ev": 17.97265625,
+      "center_ev": 1280.0
+    },
+    {
+      "upgrades": 1,
+      "gross_ev": 44.53767858877234,
+      "center_ev": 1472.0
+    },
+    {
+      "upgrades": 2,
+      "gross_ev": 98.15618855839526,
+      "center_ev": 1664.0
+    },
+    {
+      "upgrades": 3,
+      "gross_ev": 174.08925699322333,
+      "center_ev": 1855.9999999999998
+    },
+    {
+      "upgrades": 4,
+      "gross_ev": 254.58223618994947,
+      "center_ev": 2047.3519999999996
+    },
+    {
+      "upgrades": 5,
+      "gross_ev": 315.88460038382806,
+      "center_ev": 2237.0515999999993
+    },
+    {
+      "upgrades": 6,
+      "gross_ev": 361.3514920904243,
+      "center_ev": 2423.9421199999997
+    },
+    {
+      "upgrades": 7,
+      "gross_ev": 399.6441647284336,
+      "center_ev": 2606.8531099999996
+    },
+    {
+      "upgrades": 8,
+      "gross_ev": 430.26036419609017,
+      "center_ev": 2784.6901992499993
+    }
+  ],
+  "engine_validation": {
+    "paths_per_profile": 6000,
     "wheel_prize_integrated": true,
     "results": {
-      "1": {
-        "observed_mean": 2.862619999999975,
-        "analytic_ev": 2.8118462437841663,
-        "standard_error": 0.15821019273984796,
-        "z_score": 0.3209259488059542
-      },
-      "2": {
-        "observed_mean": 2.0589699999999738,
-        "analytic_ev": 2.0698950645542533,
-        "standard_error": 0.049671285235586796,
-        "z_score": -0.21994728951471407
-      },
-      "3": {
-        "observed_mean": 3.3992349999999285,
-        "analytic_ev": 3.270740386777284,
-        "standard_error": 0.09361932891096049,
-        "z_score": 1.3725222634831453
-      },
-      "4": {
-        "observed_mean": 2.868400000000022,
-        "analytic_ev": 2.8898090057611823,
-        "standard_error": 0.03388141337075505,
-        "z_score": -0.6318805395420588
-      },
-      "5": {
-        "observed_mean": 56.38413064697108,
-        "analytic_ev": 56.29708293324938,
-        "standard_error": 0.227279244945809,
-        "z_score": 0.38299895682272866
-      }
+      "bonus": [
+        {
+          "upgrades": 0,
+          "observed_mean": 22.419921875,
+          "analytic_ev": 22.419921875,
+          "standard_error": 0.0,
+          "z_score": 0
+        },
+        {
+          "upgrades": 1,
+          "observed_mean": 55.58969783528646,
+          "analytic_ev": 55.64470668220669,
+          "standard_error": 0.09432062441423342,
+          "z_score": -0.5832112251361399
+        },
+        {
+          "upgrades": 2,
+          "observed_mean": 122.4753017578125,
+          "analytic_ev": 122.68213247203879,
+          "standard_error": 0.3025908457923026,
+          "z_score": -0.6835326220286692
+        },
+        {
+          "upgrades": 3,
+          "observed_mean": 216.93745052083332,
+          "analytic_ev": 217.59808580411905,
+          "standard_error": 0.637605669789782,
+          "z_score": -1.0361188969720725
+        },
+        {
+          "upgrades": 4,
+          "observed_mean": 317.16194270833336,
+          "analytic_ev": 318.2192503592452,
+          "standard_error": 0.988000461195275,
+          "z_score": -1.0701489447006372
+        },
+        {
+          "upgrades": 5,
+          "observed_mean": 393.64814973958335,
+          "analytic_ev": 394.8542402625593,
+          "standard_error": 1.2255924040201154,
+          "z_score": -0.9840877921728375
+        },
+        {
+          "upgrades": 6,
+          "observed_mean": 450.66504166666664,
+          "analytic_ev": 451.689330235512,
+          "standard_error": 1.415636190761044,
+          "z_score": -0.7235535341143643
+        },
+        {
+          "upgrades": 7,
+          "observed_mean": 500.397234375,
+          "analytic_ev": 499.55520586581156,
+          "standard_error": 1.5404800661835705,
+          "z_score": 0.5466013664652536
+        },
+        {
+          "upgrades": 8,
+          "observed_mean": 537.738,
+          "analytic_ev": 537.8254552451127,
+          "standard_error": 1.6370697172798139,
+          "z_score": -0.05342182082384492
+        }
+      ],
+      "main": [
+        {
+          "upgrades": 0,
+          "observed_mean": 17.97265625,
+          "analytic_ev": 17.97265625,
+          "standard_error": 0.0,
+          "z_score": 0
+        },
+        {
+          "upgrades": 1,
+          "observed_mean": 44.613377278645835,
+          "analytic_ev": 44.53767858877234,
+          "standard_error": 0.07821766739168848,
+          "z_score": 0.9677952871494322
+        },
+        {
+          "upgrades": 2,
+          "observed_mean": 98.3989462239583,
+          "analytic_ev": 98.15618855839526,
+          "standard_error": 0.24610545816048354,
+          "z_score": 0.986396918530539
+        },
+        {
+          "upgrades": 3,
+          "observed_mean": 174.54055638020824,
+          "analytic_ev": 174.08925699322333,
+          "standard_error": 0.5178221769752787,
+          "z_score": 0.8715335245413012
+        },
+        {
+          "upgrades": 4,
+          "observed_mean": 254.82849759114686,
+          "analytic_ev": 254.58223618994947,
+          "standard_error": 0.7949460600054424,
+          "z_score": 0.30978378733734585
+        },
+        {
+          "upgrades": 5,
+          "observed_mean": 316.1944062500023,
+          "analytic_ev": 315.88460038382806,
+          "standard_error": 0.9894465611778528,
+          "z_score": 0.313110256106667
+        },
+        {
+          "upgrades": 6,
+          "observed_mean": 361.89767083333834,
+          "analytic_ev": 361.3514920904243,
+          "standard_error": 1.1388914978582212,
+          "z_score": 0.4795704805428534
+        },
+        {
+          "upgrades": 7,
+          "observed_mean": 400.0028000000064,
+          "analytic_ev": 399.6441647284336,
+          "standard_error": 1.2550446504659365,
+          "z_score": 0.28575499002337185
+        },
+        {
+          "upgrades": 8,
+          "observed_mean": 430.3356375000087,
+          "analytic_ev": 430.26036419609017,
+          "standard_error": 1.3122528562762203,
+          "z_score": 0.05736188994257788
+        }
+      ]
     }
   }
 }

@@ -169,7 +169,7 @@ class FeatureTests(unittest.TestCase):
             self.assertEqual(result['events'][-1]['type'], 'wheel')
             self.assertEqual(Decimal(result['total']), Decimal(result['line_total']) + Decimal(result['events'][-1]['amount']))
             if count == 0:
-                self.assertEqual(result['wheel'], Wheel().snapshot())
+                self.assertEqual(result['wheel'], Wheel(main_game=True).snapshot())
 
     def test_main_upgrade_count_distribution(self):
         game = Game(5)
@@ -310,13 +310,13 @@ class BonusTests(unittest.TestCase):
         game.buffs = list(C.BUFFS)
         game.enter_floor(5)
         game.multipliers['H1'] = 100
-        game.wheel.center = 10000
+        game.wheel.center = C.WHEEL_CENTER * 4
         game.coins = 5
         game.enter_floor(6)
         self.assertEqual(game.spins_left, 6)
         self.assertEqual(game.coins, 0)
         self.assertEqual(set(game.multipliers.values()), {0})
-        self.assertEqual(game.wheel.center, 2500)
+        self.assertEqual(game.wheel.center, C.WHEEL_CENTER)
         self.assertEqual(game.buffs, list(C.BUFFS))
 
     def test_safe_elevator_excludes_failure(self):
@@ -458,9 +458,9 @@ class WheelTests(unittest.TestCase):
         with patch.object(rng, 'randrange', side_effect=[0, 0, 0, 0]) as choose:
             result = wheel.spin(rng)
         self.assertEqual([call.args[0] for call in choose.call_args_list], [16, 16, 16, 10])
-        self.assertEqual(result['multiplier'], 2500)
+        self.assertEqual(result['multiplier'], C.WHEEL_CENTER)
         with patch.object(rng, 'randrange', return_value=5) as choose:
-            self.assertEqual(wheel.spin(rng)['multiplier'], 20)
+            self.assertEqual(wheel.spin(rng)['multiplier'], C.RING_MAX[0])
             self.assertEqual(choose.call_count, 1)
 
     def test_upgrade_counts_caps_and_saturation(self):
@@ -474,20 +474,34 @@ class WheelTests(unittest.TestCase):
             wheel.upgrade(rng)
             for ring, cap in zip(wheel.rings, C.ARROW_CAP):
                 self.assertLessEqual(ring.count('A'), cap)
-            self.assertLessEqual(wheel.center, 10000)
+            self.assertLessEqual(wheel.center, wheel.center_limit)
         self.assertFalse(wheel.can_upgrade())
         before = wheel.snapshot()
         self.assertEqual(wheel.upgrade(rng), [])
         self.assertEqual(before, wheel.snapshot())
 
     def test_center_upgrade_capped(self):
-        wheel, rng = Wheel(), random.Random(2)
-        wheel.center = 7500
-        with patch.object(rng, 'random', return_value=0):
-            wheel.upgrade(rng)
-            self.assertEqual(wheel.center, 10000)
-            wheel.upgrade(rng)
-            self.assertEqual(wheel.center, 10000)
+        for main in (False, True):
+            wheel, rng = Wheel(main_game=main), random.Random(2)
+            wheel.center = wheel.center_limit - wheel.center_step
+            with patch.object(rng, 'random', return_value=0):
+                wheel.upgrade(rng)
+                self.assertEqual(wheel.center, wheel.center_limit)
+                wheel.upgrade(rng)
+                self.assertEqual(wheel.center, wheel.center_limit)
+
+    def test_main_and_bonus_prizes_stay_separate(self):
+        bonus, main = Wheel(), Wheel(main_game=True)
+        self.assertEqual(bonus.center, 1600)
+        self.assertEqual(main.center, 1280)
+        self.assertEqual(bonus.maximums, (14, 50, 200, 800))
+        self.assertEqual(main.maximums, (11, 40, 160, 640))
+        for _ in range(100):
+            main.upgrade(random.Random(_))
+        for ring, cap, maximum in zip(main.rings, C.ARROW_CAP, main.maximums):
+            self.assertLessEqual(ring.count('A'), cap)
+            self.assertTrue(all(value == 'A' or value <= maximum for value in ring))
+        self.assertEqual(bonus.snapshot(), Wheel().snapshot())
 
 
 class BoundaryTests(unittest.TestCase):

@@ -66,28 +66,28 @@ def ring_transition(ring_index, arrows, maximums, untouched):
     return tuple(outcomes.items())
 
 
-def wheel_upgrade_evs(max_upgrades=8):
+def wheel_upgrade_evs(max_upgrades=8, main_game=False):
     if type(max_upgrades) is not int or not 0 <= max_upgrades <= 8:
         raise ValueError('The exact wheel calculation supports 0–8 upgrades.')
-    initial = Wheel()
-    last_untouched = sum(value != 'A' and value < C.RING_MAX[3] for value in initial.rings[3])
+    initial = Wheel(main_game=main_game)
+    last_untouched = sum(value != 'A' and value < initial.maximums[3] for value in initial.rings[3])
     if last_untouched < max_upgrades * C.UPGRADE_COUNTS[3]:
         raise ValueError('This layout could globally saturate early; the independent-ring calculation does not apply.')
     distributions, original_means = [], []
     for index, ring in enumerate(initial.rings):
-        lower = [value for value in ring if value != 'A' and value < C.RING_MAX[index]]
-        distributions.append({(ring.count('A'), ring.count(C.RING_MAX[index]), len(lower)): 1.0})
+        lower = [value for value in ring if value != 'A' and value < initial.maximums[index]]
+        distributions.append({(ring.count('A'), ring.count(initial.maximums[index]), len(lower)): 1.0})
         original_means.append(sum(lower) / len(lower) if lower else 0)
     results = []
     for upgrades in range(max_upgrades + 1):
         # Every requested upgrade is active through 8: ring 4 has eight original
         # below-maximum positions and can change at most one of them per upgrade.
         center = sum(comb(upgrades, hits) * .15**hits * .85**(upgrades - hits)
-                     * min(10000, initial.center + 2500 * hits) for hits in range(upgrades + 1))
+                     * min(initial.center_limit, initial.center + initial.center_step * hits) for hits in range(upgrades + 1))
         expected = center
         for index in reversed(range(4)):
             denominator = len(initial.rings[index])
-            direct = sum(probability * (m * C.RING_MAX[index] + u * original_means[index]) / denominator
+            direct = sum(probability * (m * initial.maximums[index] + u * original_means[index]) / denominator
                          for (a, m, u), probability in distributions[index].items())
             arrow = sum(probability * a / denominator for (a, m, u), probability in distributions[index].items())
             expected = direct + arrow * expected
@@ -160,7 +160,7 @@ def main_feature_evs(wheel_table=None):
     products = {symbol: weight for symbol, weight in C.SYMBOL_WEIGHTS.items() if symbol not in C.LOW}
     products = {symbol: weight / sum(products.values()) for symbol, weight in products.items()}
     products_ev = lines * line_ev([products] * 6)
-    wheel_table = wheel_upgrade_evs() if wheel_table is None else wheel_table
+    wheel_table = wheel_upgrade_evs(main_game=True) if wheel_table is None else wheel_table
     wheel_lines = wheel_award = 0.0
     for count, weight in enumerate(C.MAIN_UPGRADE_WEIGHTS):
         probability = weight / sum(C.MAIN_UPGRADE_WEIGHTS)
@@ -183,10 +183,11 @@ def main_feature_evs(wheel_table=None):
 
 def calculate():
     wheel = wheel_upgrade_evs()
+    main_wheel = wheel_upgrade_evs(main_game=True)
     return {'unit': 'base bet = total stake across all 20 lines',
             'method': 'analytic line expectation and finite-state wheel dynamic programming',
             'conditional_on': 'one main-game feature already selected; no Scatter or Coin',
-            'main_features': main_feature_evs(wheel), 'wheel': wheel}
+            'main_features': main_feature_evs(main_wheel), 'wheel': wheel, 'main_wheel': main_wheel}
 
 
 if __name__ == '__main__':

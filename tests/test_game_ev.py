@@ -38,10 +38,10 @@ class LineEVTests(unittest.TestCase):
 class WheelEVTests(unittest.TestCase):
     def test_initial_wheel_and_center_path(self):
         wheel = Wheel()
-        self.assertAlmostEqual(wheel_state_ev(wheel), 33.8818359375, places=12)
+        self.assertAlmostEqual(wheel_state_ev(wheel), 22.419921875, places=12)
         self.assertEqual(wheel_upgrade_evs(0)[0]['gross_ev'], wheel_state_ev(wheel))
         wheel.rings = [['A'] * len(ring) for ring in wheel.rings]
-        self.assertEqual(wheel_state_ev(wheel), 2500)
+        self.assertEqual(wheel_state_ev(wheel), C.WHEEL_CENTER)
 
     def test_transitions_conserve_mass_and_arrow_limits(self):
         for ring_index, ring in enumerate(C.INITIAL_RINGS):
@@ -60,18 +60,26 @@ class WheelEVTests(unittest.TestCase):
         values = wheel_upgrade_evs()
         self.assertEqual([v['upgrades'] for v in values], list(range(9)))
         self.assertTrue(all(a['gross_ev'] < b['gross_ev'] for a, b in zip(values, values[1:])))
-        self.assertLess(values[8]['center_ev'], 2500 + 8 * .15 * 2500)
-        self.assertLess(values[8]['center_ev'], 10000)
+        self.assertLess(values[8]['center_ev'], C.WHEEL_CENTER * (1 + 8 * .15))
+        self.assertLess(values[8]['center_ev'], C.WHEEL_CENTER * 4)
         with self.assertRaises(ValueError):
             wheel_upgrade_evs(9)
 
     def test_feature_five_includes_weighted_wheel_ev(self):
-        table = wheel_upgrade_evs()
+        table = wheel_upgrade_evs(main_game=True)
         feature = main_feature_evs(table)[5]
         expected = sum(w * table[i]['gross_ev'] for i, w in enumerate(C.MAIN_UPGRADE_WEIGHTS)) / sum(C.MAIN_UPGRADE_WEIGHTS)
         self.assertAlmostEqual(feature['wheel_ev'], expected)
         self.assertAlmostEqual(feature['gross_ev'], feature['line_ev'] + expected)
         self.assertAlmostEqual(feature['net_ev'], feature['gross_ev'] - 1)
+
+    def test_bonus_targets_and_lower_main_profile(self):
+        bonus, main = wheel_upgrade_evs(), wheel_upgrade_evs(main_game=True)
+        for count, low, high in ((0, 15, 25), (5, 300, 450), (8, 500, 700)):
+            self.assertGreaterEqual(bonus[count]['gross_ev'], low)
+            self.assertLessEqual(bonus[count]['gross_ev'], high)
+        for b, m in zip(bonus, main):
+            self.assertLess(m['gross_ev'], b['gross_ev'])
 
 
 if __name__ == '__main__':

@@ -64,9 +64,12 @@ def grow_multipliers(multipliers, wins):
 
 
 class Wheel:
-    def __init__(self):
-        self.rings = [list(ring) for ring in C.INITIAL_RINGS]
-        self.center = 2500
+    def __init__(self, main_game=False):
+        self.rings = [list(ring) for ring in (C.MAIN_INITIAL_RINGS if main_game else C.INITIAL_RINGS)]
+        self.maximums = C.MAIN_RING_MAX if main_game else C.RING_MAX
+        self.center_step = C.MAIN_WHEEL_CENTER if main_game else C.WHEEL_CENTER
+        self.center_limit = self.center_step * 4
+        self.center = self.center_step
 
     def snapshot(self):
         return {'rings': deepcopy(self.rings), 'center': self.center,
@@ -74,14 +77,14 @@ class Wheel:
 
     def can_upgrade(self):
         return any(value != 'A' and value < maximum
-                   for ring, maximum in zip(self.rings, C.RING_MAX) for value in ring)
+                   for ring, maximum in zip(self.rings, self.maximums) for value in ring)
 
     def upgrade(self, rng):
         if not self.can_upgrade():
             return []
         changes = []
         for level, ring in enumerate(self.rings):
-            maximum, cap = C.RING_MAX[level], C.ARROW_CAP[level]
+            maximum, cap = self.maximums[level], C.ARROW_CAP[level]
             eligible = [i for i, value in enumerate(ring)
                         if value != 'A' and (value < maximum or ring.count('A') < cap)]
             for index in rng.sample(eligible, min(C.UPGRADE_COUNTS[level], len(eligible))):
@@ -90,8 +93,8 @@ class Wheel:
                 ring[index] = 'A' if arrow and ring.count('A') < cap else maximum
                 if old != ring[index]:
                     changes.append({'ring': level + 1, 'index': index, 'from': old, 'to': ring[index]})
-        if self.center < 10000 and rng.random() < .15:
-            self.center = min(10000, self.center + 2500)
+        if self.center < self.center_limit and rng.random() < .15:
+            self.center = min(self.center_limit, self.center + self.center_step)
             changes.append({'center': self.center})
         return changes
 
@@ -385,7 +388,7 @@ class Game:
                 feature = self.next_feature
             elif self.rng.random() < C.MAIN_FEATURE_CHANCE:
                 feature = self.rng.randint(1, 5)
-        wheel = self.wheel if floor in (5, 6) else Wheel() if feature == 5 else None
+        wheel = self.wheel if floor in (5, 6) else Wheel(main_game=True) if feature == 5 else None
         grid = deepcopy(self.next_board) if self.next_board is not None else self._generate(feature, wheel)
         self.validate_board(grid, feature)
         self.next_feature = None

@@ -36,12 +36,17 @@ ELEVATORS = {
     5: {0: 30, 6: 70},
 }
 INITIAL_RINGS = (
-    ('A', 'A', 'A', 'A', 'A', 20, 16, 14, 12, 10, 8, 7, 6, 5, 4, 3),
-    ('A', 'A', 'A', 75, 70, 65, 60, 55, 50, 45, 40, 38, 36, 34, 32, 30),
-    ('A', 'A', 300, 275, 250, 225, 200, 180, 160, 140, 130, 120, 110, 100, 90, 80),
-    ('A', 1200, 1000, 800, 700, 600, 550, 500, 450, 400),
+    ('A', 'A', 'A', 'A', 'A', 14, 12, 10, 8, 6, 6, 4, 4, 4, 2, 2),
+    ('A', 'A', 'A', 50, 46, 44, 40, 36, 34, 30, 26, 24, 24, 22, 22, 20),
+    ('A', 'A', 200, 180, 160, 150, 130, 120, 100, 90, 80, 80, 70, 60, 50, 50),
+    ('A', 800, 660, 540, 460, 400, 360, 340, 300, 260),
 )
-RING_MAX = (20, 75, 300, 1200)
+RING_MAX = (14, 50, 200, 800)
+WHEEL_CENTER = 1600  # Also the center increment; cap is four times this value.
+MAIN_INITIAL_RINGS = tuple(tuple('A' if value == 'A' else (value * 4 + 2) // 5
+                                for value in ring) for ring in INITIAL_RINGS)
+MAIN_RING_MAX = tuple(max(value for value in ring if value != 'A') for ring in MAIN_INITIAL_RINGS)
+MAIN_WHEEL_CENTER = 1280
 ARROW_CAP = (16, 12, 6, 3)
 UPGRADE_COUNTS = (5, 3, 2, 1)
 ARROW_CHANCE = (.85, .70, 30 / 90, .10)
@@ -53,7 +58,7 @@ BONUS_BUY_COSTS = {3: 100, 4: 250, 5: 650}  # Total cost in base bets; no extra 
 MAIN_FEATURE_CHANCE = .01  # Five equally likely features: .002 each.
 BASE_SCATTER_CHANCE = .08  # Per eligible reel; at most one scatter per reel.
 BONUS_SCATTER_CHANCE = .03  # Per spin, exactly one scatter on reel 6 if selected.
-COIN_CHANCE = .0525
+COIN_CHANCE = .045
 BONUS_UPGRADE_CHANCE = .02  # Per eligible cell on reels 2–5.
 MYSTERY_WILD_CHANCE = .05  # Per spin; convert a random 1–3 eligible mysteries.
 BONUS_MYSTERY_RANGE = (4, 12)
