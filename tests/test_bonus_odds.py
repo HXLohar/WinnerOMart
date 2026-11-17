@@ -15,7 +15,7 @@ class BonusOddsTests(unittest.TestCase):
         self.assertFalse(result['applied_to_game'])
         self.assertEqual(C.ELEVATORS, elevators)
         self.assertEqual(calculate(), before)
-        self.assertEqual(result['status'], 'historical_alternative_not_applied')
+        self.assertEqual(result['status'], 'joint_targets_infeasible')
         self.assertEqual(result['uniform_coin_chance'], .045)
         self.assertAlmostEqual(result['sixth_floor_lower_bounds'][5], safe_elevator_lower_bound(5, .045))
 
@@ -24,13 +24,20 @@ class BonusOddsTests(unittest.TestCase):
         for scatters, expected in ((3, .120536548389), (4, .240146173373), (5, .419759627288)):
             self.assertAlmostEqual(result[scatters]['visits'][6], expected, places=11)
 
-    def test_candidate_meets_prioritized_targets_with_one_coin_rate(self):
+    def test_candidate_is_near_certified_best_under_hard_five_scatter_cap(self):
         result = proposal()
         candidate = result['candidate']
-        self.assertGreaterEqual(candidate[3]['visits'][6], .12)
-        self.assertLessEqual(candidate[3]['visits'][6], .15)
         self.assertLessEqual(candidate[5]['visits'][6], .35)
-        self.assertGreater(candidate[3]['middle_visit_probability'], result['baseline'][3]['middle_visit_probability'])
+        bound = result['certificate']['maximum_3S_if_5S_at_most_35_percent']
+        self.assertLess(bound, .12)
+        self.assertGreaterEqual(bound, candidate[3]['visits'][6] - 1e-12)
+        self.assertLess(bound - candidate[3]['visits'][6], 1e-7)
+        self.assertEqual(result['certificate']['vertices'], 480)
+        alternative = result['preserve_3S']
+        self.assertGreaterEqual(alternative[3]['visits'][6], .12)
+        self.assertGreater(alternative[5]['visits'][6], .35)
+        self.assertAlmostEqual(alternative[5]['visits'][6],
+                               result['certificate']['minimum_5S_if_3S_at_least_12_percent'], places=6)
         for row in result['candidate_elevators'].values():
             self.assertEqual(sum(row.values()), 100)
 

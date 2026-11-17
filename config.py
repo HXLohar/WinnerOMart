@@ -43,11 +43,8 @@ INITIAL_RINGS = (
 )
 RING_MAX = (14, 50, 200, 800)
 WHEEL_CENTER = 1600  # Also the center increment; cap is four times this value.
-MAIN_INITIAL_RINGS = tuple(tuple('A' if value == 'A' else (value * 4 + 2) // 5
-                                for value in ring) for ring in INITIAL_RINGS)
-MAIN_RING_MAX = tuple(max(value for value in ring if value != 'A') for ring in MAIN_INITIAL_RINGS)
-MAIN_WHEEL_CENTER = 1280
 ARROW_CAP = (16, 12, 6, 3)
+MAIN_ARROW_CAP = (8, 5, 3, 1)
 UPGRADE_COUNTS = (5, 3, 2, 1)
 ARROW_CHANCE = (.85, .70, 30 / 90, .10)
 MULTIPLIER_INCREASE = {3: 5, 4: 10, 5: 15, 6: 25}

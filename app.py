@@ -60,8 +60,8 @@ class Bridge:
                 'main_upgrade_weights': C.MAIN_UPGRADE_WEIGHTS,
                 'initial_floor_weights': C.INITIAL_FLOOR_WEIGHTS, 'elevators': C.ELEVATORS,
                 'coin_chance': C.COIN_CHANCE,
-                'wheel_rules': {'bonus': {'maximums': C.RING_MAX, 'center': C.WHEEL_CENTER},
-                                'main': {'maximums': C.MAIN_RING_MAX, 'center': C.MAIN_WHEEL_CENTER}},
+                'wheel_rules': {'bonus': {'maximums': C.RING_MAX, 'center': C.WHEEL_CENTER, 'arrow_caps': C.ARROW_CAP},
+                                'main': {'maximums': C.RING_MAX, 'center': C.WHEEL_CENTER, 'arrow_caps': C.MAIN_ARROW_CAP}},
                 'bonus_buy_costs': C.BONUS_BUY_COSTS}
 
 

@@ -65,14 +65,16 @@ def grow_multipliers(multipliers, wins):
 
 class Wheel:
     def __init__(self, main_game=False):
-        self.rings = [list(ring) for ring in (C.MAIN_INITIAL_RINGS if main_game else C.INITIAL_RINGS)]
-        self.maximums = C.MAIN_RING_MAX if main_game else C.RING_MAX
-        self.center_step = C.MAIN_WHEEL_CENTER if main_game else C.WHEEL_CENTER
+        self.rings = [list(ring) for ring in C.INITIAL_RINGS]
+        self.maximums = C.RING_MAX
+        self.arrow_caps = C.MAIN_ARROW_CAP if main_game else C.ARROW_CAP
+        self.center_step = C.WHEEL_CENTER
         self.center_limit = self.center_step * 4
         self.center = self.center_step
 
     def snapshot(self):
         return {'rings': deepcopy(self.rings), 'center': self.center,
+                'arrow_caps': self.arrow_caps,
                 'can_upgrade': self.can_upgrade()}
 
     def can_upgrade(self):
@@ -84,7 +86,7 @@ class Wheel:
             return []
         changes = []
         for level, ring in enumerate(self.rings):
-            maximum, cap = self.maximums[level], C.ARROW_CAP[level]
+            maximum, cap = self.maximums[level], self.arrow_caps[level]
             eligible = [i for i, value in enumerate(ring)
                         if value != 'A' and (value < maximum or ring.count('A') < cap)]
             for index in rng.sample(eligible, min(C.UPGRADE_COUNTS[level], len(eligible))):

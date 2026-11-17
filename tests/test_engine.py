@@ -493,12 +493,14 @@ class WheelTests(unittest.TestCase):
     def test_main_and_bonus_prizes_stay_separate(self):
         bonus, main = Wheel(), Wheel(main_game=True)
         self.assertEqual(bonus.center, 1600)
-        self.assertEqual(main.center, 1280)
+        self.assertEqual(main.center, bonus.center)
         self.assertEqual(bonus.maximums, (14, 50, 200, 800))
-        self.assertEqual(main.maximums, (11, 40, 160, 640))
+        self.assertEqual(main.maximums, bonus.maximums)
+        self.assertEqual(main.rings, bonus.rings)
+        self.assertEqual(main.arrow_caps, (8, 5, 3, 1))
         for _ in range(100):
             main.upgrade(random.Random(_))
-        for ring, cap, maximum in zip(main.rings, C.ARROW_CAP, main.maximums):
+        for ring, cap, maximum in zip(main.rings, main.arrow_caps, main.maximums):
             self.assertLessEqual(ring.count('A'), cap)
             self.assertTrue(all(value == 'A' or value <= maximum for value in ring))
         self.assertEqual(bonus.snapshot(), Wheel().snapshot())

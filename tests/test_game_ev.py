@@ -78,8 +78,17 @@ class WheelEVTests(unittest.TestCase):
         for count, low, high in ((0, 15, 25), (5, 300, 450), (8, 500, 700)):
             self.assertGreaterEqual(bonus[count]['gross_ev'], low)
             self.assertLessEqual(bonus[count]['gross_ev'], high)
-        for b, m in zip(bonus, main):
+        self.assertEqual(main[0]['gross_ev'], bonus[0]['gross_ev'])
+        for b, m in zip(bonus[1:], main[1:]):
             self.assertLess(m['gross_ev'], b['gross_ev'])
+
+    def test_main_transition_uses_its_own_cap(self):
+        for index, ring in enumerate(C.INITIAL_RINGS):
+            cap = C.MAIN_ARROW_CAP[index]
+            state = (ring.count('A'), 1, len(ring) - ring.count('A') - 1)
+            outcomes = ring_transition(index, *state, cap=cap)
+            self.assertAlmostEqual(sum(p for _, p in outcomes), 1)
+            self.assertTrue(all(a <= cap for (a, _, _), _ in outcomes))
 
 
 if __name__ == '__main__':

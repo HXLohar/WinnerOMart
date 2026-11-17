@@ -37,13 +37,14 @@ def wheel_state_ev(wheel):
 
 
 @lru_cache(maxsize=None)
-def ring_transition(ring_index, arrows, maximums, untouched):
+def ring_transition(ring_index, arrows, maximums, untouched, cap=None):
     """Upgrade ordered sampling without replacement, honoring the Arrow cap.
 
     Untouched prizes are exchangeable because selection ignores their values.
     Track their count; their conditional expected sum remains count × initial mean.
     """
-    cap, chance = C.ARROW_CAP[ring_index], C.ARROW_CHANCE[ring_index]
+    cap = C.ARROW_CAP[ring_index] if cap is None else cap
+    chance = C.ARROW_CHANCE[ring_index]
     pool_max = maximums if arrows < cap else 0
     selected = min(C.UPGRADE_COUNTS[ring_index], pool_max + untouched)
     states = {(pool_max, untouched, arrows, maximums, untouched): 1.0}
@@ -96,7 +97,7 @@ def wheel_upgrade_evs(max_upgrades=8, main_game=False):
             for index, distribution in enumerate(distributions):
                 following = defaultdict(float)
                 for state, probability in distribution.items():
-                    for destination, weight in ring_transition(index, *state):
+                    for destination, weight in ring_transition(index, *state, cap=initial.arrow_caps[index]):
                         following[destination] += probability * weight
                 assert abs(sum(following.values()) - 1) < 1e-10
                 distributions[index] = dict(following)
