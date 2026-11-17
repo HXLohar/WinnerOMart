@@ -1,4 +1,4 @@
-"""Exact 4.5% elevator tradeoff and a finite-vertex optimality certificate.
+"""Exact 3.75% elevator tradeoff with skipping and convex-hull certificates.
 
 Run: python -m tools.propose_bonus_tuning
 The returned tables are proposals; this module never changes live rules.
@@ -25,65 +25,91 @@ def safe_elevator_lower_bound(scatters, coin_chance=None):
     return lower_bound
 
 
-def sequential_elevators(failure4):
-    return {1: {0: 25, 2: 75}, 2: {0: 25, 3: 75}, 3: {0: 25, 4: 75},
-            4: {0: failure4, 5: 100 - failure4}, 5: {0: 0, 6: 100}}
+def jump_elevators(direct_six):
+    return {1: {0: 20, 2: 80 - direct_six, 6: direct_six},
+            2: {0: 20, 3: 80}, 3: {0: 20, 4: 80},
+            4: {0: 0, 5: 100}, 5: {0: 0, 6: 100}}
+
+
+def upper_hull(points):
+    hull = []
+    for x, y in sorted(points, key=lambda p: (p[0], -p[1])):
+        if hull and abs(x - hull[-1][0]) < 1e-14:
+            continue
+        while len(hull) >= 2:
+            a, b = hull[-2:]
+            cross = (b[0] - a[0]) * (y - b[1]) - (b[1] - a[1]) * (x - b[0])
+            if cross < -1e-15:
+                break
+            hull.pop()
+        hull.append((x, y))
+    return hull
 
 
 def tradeoff_certificate():
-    """A multilinear objective has its maximum at a product-simplex vertex.
+    """Bound all policies by two product-simplex vertex convex hulls.
 
-    Enumerate all 5×4×3×2×2×2 vertices: successful destinations on floors
-    1–4 and survival rates on floors 4–5. Safe elevators use conditional
-    success destinations even at zero survival, the limiting extension.
+    Bisect the 1F destination simplex along its 2F/6F edge. Together the
+    two child simplexes cover it; each has 3,840 product vertices, including
+    independent 20%/25% failure endpoints on floors 1–3. Multiaffine
+    payoff images lie in their vertex convex hulls. These are outer bounds;
+    the candidate is close to them but is not certified as the exact optimum.
     """
-    low = calculate(sequential_elevators(99))
-    high = calculate(sequential_elevators(0))
-    slope = (high[3]['visits'][6] - low[3]['visits'][6]) / (high[5]['visits'][6] - low[5]['visits'][6])
-    initial = [w / sum(C.INITIAL_FLOOR_WEIGHTS) for w in C.INITIAL_FLOOR_WEIGHTS]
     profiles = {s: [(b, floor_completion(1, b)) for b in combinations(C.BUFFS, s - 2)] for s in (3, 5)}
-    intercept = float('-inf')
-    count = 0
-    for d1, d2, d3, d4, survive4, survive5 in product(range(2, 7), range(3, 7), range(4, 7), (5, 6), (0, 1), (0, 1)):
-        rates = {}
-        for scatters, entries in profiles.items():
-            outcomes = []
-            for buffs, q in entries:
-                visits = initial[:]
-                for f, dest in enumerate((d1, d2, d3, d4, 6), 1):
-                    survival = 1 if 'safe_elevator' in buffs else .75 if f < 4 else survive4 if f == 4 else survive5
-                    visits[dest - 1] += visits[f - 1] * q * survival
-                outcomes.append(visits[5])
-            rates[scatters] = sum(outcomes) / len(outcomes)
-        intercept = max(intercept, rates[3] - slope * rates[5])
-        count += 1
-    return {'vertices': count, 'slope': slope, 'intercept': intercept,
-            'inequality': 'P3(6F) <= slope * P5(6F) + intercept',
-            'maximum_3S_if_5S_at_most_35_percent': slope * .35 + intercept,
-            'minimum_5S_if_3S_at_least_12_percent': (.12 - intercept) / slope,
-            'failure4_for_5S_35': 99 * (high[5]['visits'][6] - .35) / (high[5]['visits'][6] - low[5]['visits'][6]),
-            'failure4_for_3S_12': 99 * (high[3]['visits'][6] - .12) / (high[3]['visits'][6] - low[3]['visits'][6])}
+    initial = [w / sum(C.INITIAL_FLOOR_WEIGHTS) for w in C.INITIAL_FLOOR_WEIGHTS]
+    basis = [tuple(int(i == j) for j in range(5)) for i in range(5)]
+    midpoint = (.5, 0, 0, 0, .5)
+    bounds = []
+    for replaced in (0, 4):
+        first_vertices = basis[:]
+        first_vertices[replaced] = midpoint
+        points = []
+        for first, d2, d3, d4, t4, t5, t1, t2, t3 in product(first_vertices, range(3, 7), range(4, 7), (5, 6), (0, 1), (0, 1), (.75, .8), (.75, .8), (.75, .8)):
+            rates = {}
+            for scatters, entries in profiles.items():
+                outcomes = []
+                for buffs, q in entries:
+                    visits = initial[:]
+                    safe = 'safe_elevator' in buffs
+                    for destination, weight in enumerate(first, 2):
+                        visits[destination - 1] += visits[0] * q * (1 if safe else t1) * weight
+                    for f, destination in enumerate((d2, d3, d4, 6), 2):
+                        survival = 1 if safe else t2 if f == 2 else t3 if f == 3 else t4 if f == 4 else t5
+                        visits[destination - 1] += visits[f - 1] * q * survival
+                    outcomes.append(visits[5])
+                rates[scatters] = sum(outcomes) / len(outcomes)
+            points.append((rates[5], rates[3]))
+        hull = upper_hull(points)
+        feasible3 = [y for x, y in hull if x <= .25]
+        feasible5 = [x for x, y in hull if y >= .08]
+        for a, b in zip(hull, hull[1:]):
+            if a[0] <= .25 <= b[0]:
+                feasible3.append(a[1] + (.25 - a[0]) * (b[1] - a[1]) / (b[0] - a[0]))
+            if min(a[1], b[1]) <= .08 <= max(a[1], b[1]) and a[1] != b[1]:
+                feasible5.append(a[0] + (.08 - a[1]) * (b[0] - a[0]) / (b[1] - a[1]))
+        bounds.append({'replaced_destination': replaced + 2, 'vertices': len(points),
+                       'maximum_3S_if_5S_at_most_25_percent': max(feasible3),
+                       'minimum_5S_if_3S_at_least_8_percent': min(feasible5)})
+    return {'vertices': sum(b['vertices'] for b in bounds), 'simplex_partition_bounds': bounds,
+            'maximum_3S_if_5S_at_most_25_percent': max(b['maximum_3S_if_5S_at_most_25_percent'] for b in bounds),
+            'minimum_5S_if_3S_at_least_8_percent': min(b['minimum_5S_if_3S_at_least_8_percent'] for b in bounds)}
 
 
 def proposal():
-    if C.COIN_CHANCE != .045:
-        raise ValueError('This tuning certificate is specifically for the agreed 4.5% coin rate.')
-    certificate = tradeoff_certificate()
-    hard_cap = sequential_elevators(ceil(certificate['failure4_for_5S_35'] * 10000) / 10000)
-    preserve_three = sequential_elevators(floor(certificate['failure4_for_3S_12'] * 10000) / 10000)
-    strict = sequential_elevators(25)
-    strict[4] = {0: 25, 5: 70, 6: 5}
-    strict_profiles = calculate(strict)[5]['buff_subsets']
-    initial6 = C.INITIAL_FLOOR_WEIGHTS[5] / sum(C.INITIAL_FLOOR_WEIGHTS)
-    strict_bound = initial6 + sum((p['visits'][6] - initial6) / len(strict_profiles)
-                                 for p in strict_profiles if 'safe_elevator' in p['buffs'])
+    if C.COIN_CHANCE != .0375:
+        raise ValueError('This tuning certificate is specifically for the agreed 3.75% coin rate.')
+    low = calculate(jump_elevators(0))
+    high = calculate(jump_elevators(80))
+    direct_for_cap = 80 * (.25 - low[5]['visits'][6]) / (high[5]['visits'][6] - low[5]['visits'][6])
+    direct_for_three = 80 * (.08 - low[3]['visits'][6]) / (high[3]['visits'][6] - low[3]['visits'][6])
+    hard_cap = jump_elevators(floor(direct_for_cap * 10000) / 10000)
+    preserve_three = jump_elevators(ceil(direct_for_three * 10000) / 10000)
     return {'applied_to_game': False, 'status': 'joint_targets_infeasible',
             'uniform_coin_chance': C.COIN_CHANCE,
-            'targets': {'3S_6F': [.12, .15], '5S_6F_max': .35},
-            'assumptions': 'current initial floors, persistent buffs, spin counts and Scatter retriggers; 1F–3F failure fixed at 25%; all upward destinations including 4F→6F tunable',
+            'targets': {'3S_6F': [.08, .10], '5S_6F': [.15, .25]},
+            'assumptions': 'current initial floors, persistent buffs, spin counts and Scatter retriggers; 1F–3F failure independently adjustable between 20% and 25%; all upward destinations including 4F→6F tunable; positive 1F→6F skip retained',
             'sixth_floor_lower_bounds': {s: safe_elevator_lower_bound(s) for s in (3, 4, 5)},
-            'certificate': certificate, 'baseline': calculate(),
-            'fixed_4F_success_destination_mix_5S_lower_bound': strict_bound,
+            'certificate': tradeoff_certificate(), 'baseline': calculate(),
             'candidate_elevators': hard_cap, 'candidate': calculate(hard_cap),
             'preserve_3S_elevators': preserve_three, 'preserve_3S': calculate(preserve_three)}
 

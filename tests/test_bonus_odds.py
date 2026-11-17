@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import config as C
 from tools.bonus_odds import calculate, floor_completion, middle_visit_probability, visit_probabilities
-from tools.propose_bonus_tuning import proposal, safe_elevator_lower_bound
+from tools.propose_bonus_tuning import proposal, safe_elevator_lower_bound, upper_hull
 
 
 class BonusOddsTests(unittest.TestCase):
@@ -16,30 +16,40 @@ class BonusOddsTests(unittest.TestCase):
         self.assertEqual(C.ELEVATORS, elevators)
         self.assertEqual(calculate(), before)
         self.assertEqual(result['status'], 'joint_targets_infeasible')
-        self.assertEqual(result['uniform_coin_chance'], .045)
-        self.assertAlmostEqual(result['sixth_floor_lower_bounds'][5], safe_elevator_lower_bound(5, .045))
+        self.assertEqual(result['uniform_coin_chance'], .0375)
+        self.assertAlmostEqual(result['sixth_floor_lower_bounds'][5], safe_elevator_lower_bound(5, .0375))
 
-    def test_current_four_point_five_percent_sixth_floor_odds(self):
+    def test_current_three_point_seven_five_percent_sixth_floor_odds(self):
         result = calculate()
-        for scatters, expected in ((3, .120536548389), (4, .240146173373), (5, .419759627288)):
+        for scatters, expected in ((3, .053292176530), (4, .120648278257), (5, .241551373426)):
             self.assertAlmostEqual(result[scatters]['visits'][6], expected, places=11)
 
     def test_candidate_is_near_certified_best_under_hard_five_scatter_cap(self):
         result = proposal()
         candidate = result['candidate']
-        self.assertLessEqual(candidate[5]['visits'][6], .35)
-        bound = result['certificate']['maximum_3S_if_5S_at_most_35_percent']
-        self.assertLess(bound, .12)
+        self.assertGreaterEqual(candidate[5]['visits'][6], .15)
+        self.assertLessEqual(candidate[5]['visits'][6], .25)
+        bound = result['certificate']['maximum_3S_if_5S_at_most_25_percent']
+        self.assertLess(bound, .08)
         self.assertGreaterEqual(bound, candidate[3]['visits'][6] - 1e-12)
-        self.assertLess(bound - candidate[3]['visits'][6], 1e-7)
-        self.assertEqual(result['certificate']['vertices'], 480)
+        self.assertLess(bound - candidate[3]['visits'][6], 4e-5)
+        self.assertEqual(result['certificate']['vertices'], 7680)
+        for floor in (1, 2, 3):
+            self.assertEqual(result['candidate_elevators'][floor][0], 20)
+        self.assertGreater(result['candidate_elevators'][1][6], 0)
         alternative = result['preserve_3S']
-        self.assertGreaterEqual(alternative[3]['visits'][6], .12)
-        self.assertGreater(alternative[5]['visits'][6], .35)
-        self.assertAlmostEqual(alternative[5]['visits'][6],
-                               result['certificate']['minimum_5S_if_3S_at_least_12_percent'], places=6)
+        self.assertGreaterEqual(alternative[3]['visits'][6], .08)
+        self.assertLessEqual(alternative[3]['visits'][6], .10)
+        self.assertGreater(alternative[5]['visits'][6], .25)
+        alternative_bound = result['certificate']['minimum_5S_if_3S_at_least_8_percent']
+        self.assertGreaterEqual(alternative[5]['visits'][6], alternative_bound)
+        self.assertLess(alternative[5]['visits'][6] - alternative_bound, 4e-5)
         for row in result['candidate_elevators'].values():
             self.assertEqual(sum(row.values()), 100)
+
+    def test_upper_hull_keeps_only_highest_frontier(self):
+        self.assertEqual(upper_hull([(0, 0), (1, .5), (1, 1), (2, 0)]),
+                         [(0, 0), (1, 1), (2, 0)])
 
     def test_middle_floor_union_counts_first_entry_only(self):
         with patch.object(C, 'COIN_CHANCE', 1), \
