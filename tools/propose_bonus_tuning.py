@@ -25,10 +25,12 @@ def safe_elevator_lower_bound(scatters, coin_chance=None):
     return lower_bound
 
 
-def jump_elevators(direct_six):
-    return {1: {0: 20, 2: 80 - direct_six, 6: direct_six},
-            2: {0: 20, 3: 80}, 3: {0: 20, 4: 80},
-            4: {0: 0, 5: 100}, 5: {0: 0, 6: 100}}
+def jump_elevators(skip_five):
+    direct = {f: C.ELEVATORS[f][6] for f in range(1, 5)}
+    return {1: {0: 20, 2: 80 - direct[1] - skip_five, 5: skip_five, 6: direct[1]},
+            2: {0: 20, 3: 80 - direct[2], 6: direct[2]},
+            3: {0: 20, 4: 80 - direct[3], 6: direct[3]},
+            4: {0: 0, 5: 100 - direct[4], 6: direct[4]}, 5: {0: 0, 6: 100}}
 
 
 def upper_hull(points):
@@ -99,15 +101,18 @@ def proposal():
     if C.COIN_CHANCE != .0375:
         raise ValueError('This tuning certificate is specifically for the agreed 3.75% coin rate.')
     low = calculate(jump_elevators(0))
-    high = calculate(jump_elevators(80))
-    direct_for_cap = 80 * (.25 - low[5]['visits'][6]) / (high[5]['visits'][6] - low[5]['visits'][6])
-    direct_for_three = 80 * (.08 - low[3]['visits'][6]) / (high[3]['visits'][6] - low[3]['visits'][6])
-    hard_cap = jump_elevators(floor(direct_for_cap * 10000) / 10000)
-    preserve_three = jump_elevators(ceil(direct_for_three * 10000) / 10000)
+    max_skip = 80 - C.ELEVATORS[1][6]
+    high = calculate(jump_elevators(max_skip))
+    skip_for_cap = max_skip * (.25 - low[5]['visits'][6]) / (high[5]['visits'][6] - low[5]['visits'][6])
+    skip_for_three = max_skip * (.08 - low[3]['visits'][6]) / (high[3]['visits'][6] - low[3]['visits'][6])
+    hard_cap = jump_elevators(floor(skip_for_cap * 10000) / 10000)
+    preserve_three = jump_elevators(ceil(skip_for_three * 10000) / 10000)
     return {'applied_to_game': False, 'status': 'joint_targets_infeasible',
             'uniform_coin_chance': C.COIN_CHANCE,
             'targets': {'3S_6F': [.08, .10], '5S_6F': [.15, .25]},
-            'assumptions': 'current initial floors, persistent buffs, spin counts and Scatter retriggers; 1F–3F failure independently adjustable between 20% and 25%; all upward destinations including 4F→6F tunable; positive 1F→6F skip retained',
+            'assumptions': 'current initial floors, persistent buffs, spin counts and Scatter retriggers; 1F–3F failure independently adjustable between 20% and 25%; unbuffed 1F–4F direct-to-6F weights fixed; additional 1F→5F skip retained',
+            'fixed_direct_six_weights': {f: C.ELEVATORS[f][6] for f in range(1, 5)},
+            'certificate_scope': 'relaxed superset allowing any direct-to-6F weights; its infeasibility bound also applies to these fixed weights; candidates are not certified as exact optima under the new restriction',
             'sixth_floor_lower_bounds': {s: safe_elevator_lower_bound(s) for s in (3, 4, 5)},
             'certificate': tradeoff_certificate(), 'baseline': calculate(),
             'candidate_elevators': hard_cap, 'candidate': calculate(hard_cap),

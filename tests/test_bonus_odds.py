@@ -21,10 +21,10 @@ class BonusOddsTests(unittest.TestCase):
 
     def test_current_three_point_seven_five_percent_sixth_floor_odds(self):
         result = calculate()
-        for scatters, expected in ((3, .053292176530), (4, .120648278257), (5, .241551373426)):
+        for scatters, expected in ((3, .049378496012), (4, .115169918345), (5, .234951578254)):
             self.assertAlmostEqual(result[scatters]['visits'][6], expected, places=11)
 
-    def test_candidate_is_near_certified_best_under_hard_five_scatter_cap(self):
+    def test_fixed_direct_six_candidates_straddle_targets(self):
         result = proposal()
         candidate = result['candidate']
         self.assertGreaterEqual(candidate[5]['visits'][6], .15)
@@ -32,20 +32,25 @@ class BonusOddsTests(unittest.TestCase):
         bound = result['certificate']['maximum_3S_if_5S_at_most_25_percent']
         self.assertLess(bound, .08)
         self.assertGreaterEqual(bound, candidate[3]['visits'][6] - 1e-12)
-        self.assertLess(bound - candidate[3]['visits'][6], 4e-5)
+        self.assertLess(candidate[3]['visits'][6], .08)
+        self.assertAlmostEqual(candidate[3]['visits'][6], .075073166761, places=11)
         self.assertEqual(result['certificate']['vertices'], 7680)
         for floor in (1, 2, 3):
             self.assertEqual(result['candidate_elevators'][floor][0], 20)
         self.assertGreater(result['candidate_elevators'][1][6], 0)
+        for floor, chance in {1: .01, 2: .05, 3: .25, 4: 1.5}.items():
+            self.assertEqual(C.ELEVATORS[floor][6], chance)
+            self.assertEqual(result['candidate_elevators'][floor][6], chance)
+            self.assertEqual(result['preserve_3S_elevators'][floor][6], chance)
         alternative = result['preserve_3S']
         self.assertGreaterEqual(alternative[3]['visits'][6], .08)
         self.assertLessEqual(alternative[3]['visits'][6], .10)
         self.assertGreater(alternative[5]['visits'][6], .25)
         alternative_bound = result['certificate']['minimum_5S_if_3S_at_least_8_percent']
         self.assertGreaterEqual(alternative[5]['visits'][6], alternative_bound)
-        self.assertLess(alternative[5]['visits'][6] - alternative_bound, 4e-5)
+        self.assertAlmostEqual(alternative[5]['visits'][6], .256217844421, places=11)
         for row in result['candidate_elevators'].values():
-            self.assertEqual(sum(row.values()), 100)
+            self.assertAlmostEqual(sum(row.values()), 100)
 
     def test_upper_hull_keeps_only_highest_frontier(self):
         self.assertEqual(upper_hull([(0, 0), (1, .5), (1, 1), (2, 0)]),
