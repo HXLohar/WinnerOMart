@@ -1,0 +1,196 @@
+{
+  "unit": "base bet = total stake across all 20 lines",
+  "method": "analytic line expectation and finite-state wheel dynamic programming",
+  "conditional_on": "one main-game feature already selected; no Scatter or Coin",
+  "main_features": {
+    "1": {
+      "gross_ev": 2.8118462437841663,
+      "net_ev": 1.8118462437841663,
+      "line_ev": 2.8118462437841663,
+      "wheel_ev": 0.0,
+      "unconditional_gross_contribution": 0.0056236924875683325
+    },
+    "2": {
+      "gross_ev": 2.0698950645542533,
+      "net_ev": 1.0698950645542533,
+      "line_ev": 2.0698950645542533,
+      "wheel_ev": 0.0,
+      "unconditional_gross_contribution": 0.004139790129108507
+    },
+    "3": {
+      "gross_ev": 3.270740386777284,
+      "net_ev": 2.270740386777284,
+      "line_ev": 3.270740386777284,
+      "wheel_ev": 0.0,
+      "unconditional_gross_contribution": 0.006541480773554568
+    },
+    "4": {
+      "gross_ev": 2.8898090057611823,
+      "net_ev": 1.8898090057611823,
+      "line_ev": 2.8898090057611823,
+      "wheel_ev": 0.0,
+      "unconditional_gross_contribution": 0.005779618011522365
+    },
+    "5": {
+      "gross_ev": 56.29708293324938,
+      "net_ev": 55.29708293324938,
+      "line_ev": 0.1774083593215469,
+      "wheel_ev": 56.11967457392783,
+      "unconditional_gross_contribution": 0.11259416586649876
+    }
+  },
+  "wheel": [
+    {
+      "upgrades": 0,
+      "gross_ev": 33.8818359375,
+      "center_ev": 2500.0
+    },
+    {
+      "upgrades": 1,
+      "gross_ev": 84.7185071872572,
+      "center_ev": 2875.0
+    },
+    {
+      "upgrades": 2,
+      "gross_ev": 187.33442655308355,
+      "center_ev": 3250.0
+    },
+    {
+      "upgrades": 3,
+      "gross_ev": 332.9567134633148,
+      "center_ev": 3624.9999999999995
+    },
+    {
+      "upgrades": 4,
+      "gross_ev": 487.7560265606381,
+      "center_ev": 3998.7343749999995
+    },
+    {
+      "upgrades": 5,
+      "gross_ev": 605.8045962627925,
+      "center_ev": 4369.241406249999
+    },
+    {
+      "upgrades": 6,
+      "gross_ev": 693.2054414298752,
+      "center_ev": 4734.261953124998
+    },
+    {
+      "upgrades": 7,
+      "gross_ev": 766.4703246902295,
+      "center_ev": 5091.509980468749
+    },
+    {
+      "upgrades": 8,
+      "gross_ev": 825.0935569026681,
+      "center_ev": 5438.848045410155
+    }
+  ],
+  "wheel_validation": {
+    "paths": 30000,
+    "seed": 2026111701,
+    "method": "engine upgrades; integrate final fair-wheel prize exactly",
+    "results": [
+      {
+        "upgrades": 0,
+        "observed_conditional_mean": 33.8818359375,
+        "analytic_ev": 33.8818359375,
+        "standard_error": 0.0,
+        "z_score": 0
+      },
+      {
+        "upgrades": 1,
+        "observed_conditional_mean": 84.79436585286459,
+        "analytic_ev": 84.7185071872572,
+        "standard_error": 0.06562729715740012,
+        "z_score": 1.1559011096471876
+      },
+      {
+        "upgrades": 2,
+        "observed_conditional_mean": 187.59476857096354,
+        "analytic_ev": 187.33442655308355,
+        "standard_error": 0.20875180441727556,
+        "z_score": 1.2471366108989055
+      },
+      {
+        "upgrades": 3,
+        "observed_conditional_mean": 333.4342293863932,
+        "analytic_ev": 332.9567134633148,
+        "standard_error": 0.44571755473034436,
+        "z_score": 1.0713419698429403
+      },
+      {
+        "upgrades": 4,
+        "observed_conditional_mean": 488.093359375,
+        "analytic_ev": 487.7560265606381,
+        "standard_error": 0.6877987893011462,
+        "z_score": 0.49045275974483077
+      },
+      {
+        "upgrades": 5,
+        "observed_conditional_mean": 607.0105703125,
+        "analytic_ev": 605.8045962627925,
+        "standard_error": 0.8687831673516834,
+        "z_score": 1.3881185720755504
+      },
+      {
+        "upgrades": 6,
+        "observed_conditional_mean": 694.040258984375,
+        "analytic_ev": 693.2054414298752,
+        "standard_error": 0.9992760099014414,
+        "z_score": 0.8354223920397011
+      },
+      {
+        "upgrades": 7,
+        "observed_conditional_mean": 767.0686171875,
+        "analytic_ev": 766.4703246902295,
+        "standard_error": 1.0918745835986938,
+        "z_score": 0.54794983440181
+      },
+      {
+        "upgrades": 8,
+        "observed_conditional_mean": 826.1599609375,
+        "analytic_ev": 825.0935569026681,
+        "standard_error": 1.157008201932176,
+        "z_score": 0.9216909897882373
+      }
+    ]
+  },
+  "feature_validation": {
+    "samples_per_feature": 20000,
+    "seed_formula": "2026111702 + feature",
+    "wheel_prize_integrated": true,
+    "results": {
+      "1": {
+        "observed_mean": 2.862619999999975,
+        "analytic_ev": 2.8118462437841663,
+        "standard_error": 0.15821019273984796,
+        "z_score": 0.3209259488059542
+      },
+      "2": {
+        "observed_mean": 2.0589699999999738,
+        "analytic_ev": 2.0698950645542533,
+        "standard_error": 0.049671285235586796,
+        "z_score": -0.21994728951471407
+      },
+      "3": {
+        "observed_mean": 3.3992349999999285,
+        "analytic_ev": 3.270740386777284,
+        "standard_error": 0.09361932891096049,
+        "z_score": 1.3725222634831453
+      },
+      "4": {
+        "observed_mean": 2.868400000000022,
+        "analytic_ev": 2.8898090057611823,
+        "standard_error": 0.03388141337075505,
+        "z_score": -0.6318805395420588
+      },
+      "5": {
+        "observed_mean": 56.38413064697108,
+        "analytic_ev": 56.29708293324938,
+        "standard_error": 0.227279244945809,
+        "z_score": 0.38299895682272866
+      }
+    }
+  }
+}

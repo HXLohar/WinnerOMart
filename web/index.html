@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'">
+  <title>WinnerOMart</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="store-scene" aria-hidden="true"></div>
+  <header>
+    <div class="brand"><span class="brand-mark">W</span><div><h1>WINNER<span>O</span>MART</h1><p>THE MIDNIGHT SHIFT</p></div></div>
+    <nav aria-label="工具列"><button id="rules-open" class="subtle">ⓘ <span>玩法</span></button><button id="details-open" class="subtle">☷ <span>本轉明細</span></button><button id="test-open" class="subtle">⚙ <span>測試</span></button><button id="reset" class="subtle">↺ <span>重設</span></button></nav>
+  </header>
+  <main>
+    <div class="promo-sign"><span>OPEN</span><strong>ALL<br>NIGHT</strong><small>每一層<br>都有好事發生</small><div class="promo-star">★</div></div>
+    <section class="game-area" aria-label="遊戲區">
+      <div class="board-frame">
+        <div id="coin-counter" class="coin-counter" hidden aria-label="金幣收集進度"><img src="assets/symbol-COIN.png" alt=""><strong id="coin-count">0/5</strong><div id="coin-progress" class="coin-progress"></div></div><span id="testing-tag" hidden>測試模式</span>
+        <div class="board-wrap"><div id="board" class="board" role="img" aria-label="六軸四列盤面"></div><svg id="line-overlay" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      </div>
+      <div id="buffs" class="buffs" aria-label="生效增益"></div>
+      <div id="status" class="status visually-hidden" role="status" aria-live="polite">正在連接遊戲引擎…</div>
+      <div class="controls">
+        <div class="meter"><span>BALANCE</span><strong id="balance">10,000</strong></div>
+        <div class="bet-control"><label for="bet">BET</label><select id="bet" disabled><option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>50</option><option>100</option></select></div>
+        <div class="meter win-meter"><span>WIN</span><strong id="win">0</strong></div>
+        <button id="buy-open" class="buy-ticket" aria-label="購買免費旋轉" title="購買免費旋轉" disabled><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h4l4 16h14l4-11H9M12 26h.01M24 26h.01"/></svg></button>
+      </div>
+    </section>
+    <aside class="machine-rail" aria-label="電梯與旋轉控制">
+      <button id="spin" class="spin" aria-label="旋轉" disabled>旋轉 <span>↻</span></button>
+      <div class="bonus-total" aria-label="免費旋轉累計"><strong id="bonus-total">0</strong></div>
+    </aside>
+  </main>
+  <footer><span>WINNEROMART · 非官方續作原型</span><span>僅限模擬點數 · 無真錢或儲值</span></footer>
+  <dialog id="details-dialog" aria-labelledby="details-heading"><div class="dialog-heading"><h2 id="details-heading">本轉明細與特殊功能</h2><button class="close" data-close="details-dialog" aria-label="關閉本轉明細">×</button></div>
+      <div class="round-info"><span id="location"></span><span id="round-label"></span><span id="feature-indicator"></span></div>
+      <div class="feature-banner"><div><span class="eyebrow" id="mode-label"></span><h2 id="feature-title"></h2></div></div>
+      <div id="floors" class="floors" aria-label="獎勵層級"></div>
+      <div id="wins" class="wins" aria-label="中獎支付線"></div>
+      <section id="multiplier-card" class="side-card" hidden><div class="card-heading"><span>符號倍數</span><span id="multiplier-note"></span></div><div id="multipliers" class="multipliers"></div></section>
+      <section id="wheel-card" class="side-card" hidden><div class="card-heading"><span>幸運轉盤</span><span id="wheel-status"></span></div><div class="wheel-center">中心獎 <strong id="wheel-center">2,500×</strong></div><div id="wheel-rings" class="wheel-rings"></div><p class="muted">各格等機率；選中 ↑ 前進下一圈。</p></section>
+      <section class="side-card receipt"><div class="card-heading"><span>本轉收據</span><span id="receipt-time">—</span></div><ol id="events"><li>歡迎光臨。請按旋轉開始。</li></ol></section>
+  </dialog>
+  <dialog id="rules-dialog"><div class="dialog-heading"><h2>玩法與支付表</h2><button class="close" data-close="rules-dialog" aria-label="關閉玩法">×</button></div><div id="rules-content"></div></dialog>
+  <dialog id="buy-dialog" aria-labelledby="buy-heading"><div class="dialog-heading"><h2 id="buy-heading">購買免費旋轉</h2><button class="close" data-close="buy-dialog" aria-label="關閉購買選單">×</button></div>
+    <p class="muted">使用模擬點數，選擇方案後立即扣除總費用並開始免費旋轉，不另收主遊戲投注。</p>
+    <p id="buy-bet" class="buy-bet"></p><div id="buy-options" class="buy-options"></div>
+    <p class="muted">起始樓層按原有機率抽選；增益在整段免費旋轉期間有效。免費旋轉使用購買當下的總投注。</p>
+    <p id="buy-message" role="status" aria-live="polite"></p>
+  </dialog>
+  <dialog id="test-dialog"><div class="dialog-heading"><h2>測試面板</h2><button class="close" data-close="test-dialog" aria-label="關閉測試面板">×</button></div>
+    <p class="muted">套用會重設遊戲與餘額。指定功能只作用於下一轉；之後恢復正常隨機。退出測試請按「重設遊戲」。</p>
+    <div class="test-fields"><label>隨機種子<input id="test-seed" type="number" step="1" value="42"></label><label>起始層級<select id="test-floor"><option value="0">0 · 主遊戲</option><option value="1">1 · Wild 展開</option><option value="2">2 · Mystery</option><option value="3">3 · 符號倍數</option><option value="4">4 · 精品專區</option><option value="5">5 · 轉盤</option><option value="6">6 · 終極賣場</option></select></label><label>下一轉主遊戲功能<select id="test-feature"><option value="random">隨機</option><option value="0">無功能</option><option value="1">1 · 保證展開 Wild</option><option value="2">2 · 6–12 Mystery</option><option value="3">3 · 隨機符號倍數</option><option value="4">4 · 移除低符號</option><option value="5">5 · 即時轉盤</option></select></label></div>
+    <fieldset><legend>免費旋轉增益</legend><label><input type="checkbox" value="extra_spin">每層 6 轉</label><label><input type="checkbox" value="safe_elevator">電梯不故障</label><label><input type="checkbox" value="head_start">起始 1 金幣</label><label><input type="checkbox" value="extra_scatter">Scatter +3 轉</label></fieldset>
+    <button id="test-apply" class="primary">套用並重設遊戲</button>
+    <hr><h3>指定下一轉盤面</h3><p class="muted">輸入 4 列 × 6 個符號，以空白分隔。支援 H1、M1–M4、L1–L4、W、S、?（Mystery）、U（升級）。主遊戲須先指定功能或「無功能」。金幣與 Mystery 揭示仍使用種子生成。</p>
+    <label for="test-board">盤面（從上列到下列）</label><textarea id="test-board" rows="4" spellcheck="false">H1 H1 H1 H1 H1 H1
+M1 M1 M1 M1 M1 M1
+L1 L1 L1 L1 L1 L1
+L2 L2 L2 L2 L2 L2</textarea><button id="board-apply" class="subtle">排入下一轉</button><p id="test-message" role="status" aria-live="polite"></p>
+  </dialog>
+  <dialog id="wheel-dialog"><div class="dialog-heading"><h2>幸運轉盤 · 結算</h2></div><p id="wheel-path" class="wheel-path"></p><strong id="wheel-award" class="wheel-award"></strong><p>POINTS</p></dialog>
+  <dialog id="reset-dialog"><div class="dialog-heading"><h2>重設遊戲？</h2></div><p>本次餘額、免費旋轉與測試設定將清除。</p><button id="reset-confirm" class="primary">重設為 10,000 點</button><button class="subtle" data-close="reset-dialog">取消</button></dialog>
+</body>
+</html>

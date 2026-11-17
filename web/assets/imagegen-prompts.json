@@ -1,0 +1,119 @@
+{
+  "generator": "Built-in image_gen.imagegen",
+  "mode": "generate",
+  "assets": [
+    {
+      "id": "background",
+      "prompt": "Use case: stylized-concept\nAsset type: wide raster background for the playable desktop slot game WinnerOMart, not a UI mockup.\nPrimary request: An original lavishly painted midnight supermarket interior, premium illustrated casino game environment. Frontal symmetrical one-point perspective down a grocery aisle. Detailed side shelves of eccentric but believable groceries and household products, supermarket fluorescent ceiling fixtures, cool teal and midnight blue shadows, warm amber shelf lighting, subtle unsettling after-hours mood. Sophisticated hand-painted 3D cartoon rendering, sculpted forms, richly textured materials, crisp edges, believable depth, high production value.\nComposition: very wide landscape 16:9. Important shelves and products at the outer left and right 20 percent; center 60 percent remains calm, dark, low-detail negative space behind the existing reel machine. Keep top center quiet for the game's separately rendered logo and bottom center quiet for existing controls. Draw only the environment, no reels, no game frame, no buttons, no letters or readable labels, no people.\nConstraints: original art only, no existing game logos or copied assets, no watermark; no embedded interface; full opaque scene.",
+      "file": "web/assets/store-imagegen.png",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-690103c2-da09-42b9-88e8-571cf13b4926.png",
+      "transparent_background": false
+    },
+    {
+      "id": "H1",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: A friendly slightly mysterious male supermarket clerk portrait, bust only, navy-blue uniform shirt and cap with a small gold diamond emblem, gold-trimmed apron and name badge with no readable text. Confident half-smile, stylized expressive face, no real person likeness. Deep royal blue and warm gold theme. Exactly one clerk portrait.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-54097609-5a20-4a21-915d-c53a65b76816.png",
+      "file": "web/assets/symbol-H1.png",
+      "transparent_background": true
+    },
+    {
+      "id": "M1",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: A plump bright cyan-blue cereal carton, subtly crooked retail packaging, stylized golden cereal flakes and milk-bowl graphic printed on its front, silver foil folded top, a small yellow star seal. No readable brand name or other lettering. Exactly one cereal box, saturated electric blue theme.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-3977d3c3-822e-4bdb-8f75-58bc343f2107.png",
+      "file": "web/assets/symbol-M1.png",
+      "transparent_background": true
+    },
+    {
+      "id": "M2",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: A glossy emerald-green canned food tin with a partly lifted silver pull-tab lid, a whimsical illustrated green bean graphic on its cream-and-green label, rich metallic reflections and ornate small gold accents. No readable lettering. Exactly one upright tin can, vivid leaf-green theme.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-18c0a8f7-40c7-42cb-853a-2a1d4dc72153.png",
+      "file": "web/assets/symbol-M2.png",
+      "transparent_background": true
+    },
+    {
+      "id": "M3",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: A chunky magical household cleaning spray bottle, glossy purple and pink plastic, sculpted curved handle and lavender trigger nozzle, elegant small star-and-sparkle motif on the label, no words. Exactly one bottle, saturated mauve-purple theme.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-e0aeb6b8-ff03-4571-9187-652931173c7d.png",
+      "file": "web/assets/symbol-M3.png",
+      "transparent_background": true
+    },
+    {
+      "id": "M4",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: A comically luxurious household toilet-paper roll in coral-red and warm orange retail wrapper, ivory embossed paper visibly rolled at the top, small gold decorative seal and clean graphic red chili emblem, no words. Exactly one upright premium roll, bold coral-red theme.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-502c375c-e2c8-4b9b-95d2-abe062bf71ca.png",
+      "file": "web/assets/symbol-M4.png",
+      "transparent_background": true
+    },
+    {
+      "id": "W",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: An ornate golden Wild emblem with one large readable beveled capital letter W, bright champagne-gold metal, deep royal-blue enamel inset, retail loyalty badge silhouette, a small gold diamond at the top, shiny raised border and restrained magical glints. Exactly one compact emblem; text verbatim: W. Not a playing card.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-5788c7f9-7c27-45ad-8e69-086893ddc0fc.png",
+      "file": "web/assets/symbol-W.png",
+      "transparent_background": true
+    },
+    {
+      "id": "S",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: A miniature elegant supermarket elevator entrance as a bonus symbol, brushed gold frame, two closed silver-teal doors, a glowing amber upward arrow above them, small dark-blue plaque across the lower frame reading exactly BONUS in clean gold capitals. Exactly one miniature elevator, warm amber-gold theme, no floor or surrounding building.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-65c5ec76-d42a-4cc5-a1c1-c8c4ec8f5ab7.png",
+      "file": "web/assets/symbol-S.png",
+      "transparent_background": true
+    },
+    {
+      "id": "MYSTERY",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: A luxurious midnight-violet mystery grocery parcel, compact square carton with a folded lid, purple satin ribbon and gold trim, one large ivory-gold question mark clearly embossed on the front. Very small restrained magical sparkles. Exactly one parcel. Text verbatim: ?. Deep violet and amethyst theme.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-1c1f992f-f958-4d09-8cce-2443008e79a2.png",
+      "file": "web/assets/symbol-MYSTERY.png",
+      "transparent_background": true
+    },
+    {
+      "id": "WHEEL_UPGRADE",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: An ornate compact prize-wheel upgrade emblem, four nested segmented circular gold rings around one large luminous upward arrow. Teal enamel wedges and small amber jewel accents, raised metallic edges, no numerals, no words. Exactly one upright circular upgrade symbol, turquoise-teal and gold theme; wheel is the subject, no supporting box or card.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-f64f2b5d-df56-4057-b723-31bcaefedd01.png",
+      "file": "web/assets/symbol-WHEEL_UPGRADE.png",
+      "transparent_background": true
+    },
+    {
+      "id": "L1",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: One elegant three-dimensional supermarket aisle badge for the low symbol A: large embossed ivory serif capital A on a dark ruby-red enamel shield, polished gold bevelled trim, slightly arched top and rounded pointed base. Readable at tiny size. Exactly one badge. Text verbatim: A. No other letters, objects, or symbols.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-12dd2758-27bb-4170-aa7c-1e7b758b8da9.png",
+      "file": "web/assets/symbol-L1.png",
+      "transparent_background": true
+    },
+    {
+      "id": "L2",
+      "prompt": "Use case: precise-object-edit\nAsset type: transparent PNG low-pay K symbol for WinnerOMart.\nInput image: edit target, the existing K badge.\nPrimary request: Correct ONLY the badge's inset enamel theme color from olive/yellow-green to unmistakable rich GOLDEN YELLOW. Use warm saturated sunflower gold in highlights and deep honey-amber in shadows; absolutely no olive, green, lime, yellow-green or khaki in the badge face. This is a gold/yellow K symbol, not a green K.\nInvariants: preserve the exact shield silhouette, composition, ivory capital K and its letter shape, metallic gold raised border, bevels, lighting direction, glossy hand-painted 3D rendering, scale and transparent margins. Preserve genuinely transparent background and alpha; no background rectangle. Keep the ivory K clearly readable with existing dark amber edge/shadow against the golden-yellow enamel. No new objects, no additional text, no watermark.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-680ff952-48fb-4b06-b97a-e33c12ff45cc.png",
+      "file": "web/assets/symbol-L2.png",
+      "transparent_background": true,
+      "generation_prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: One elegant three-dimensional supermarket aisle badge for the low symbol K: large embossed ivory serif capital K on an antique-gold and olive enamel shield, polished gold bevelled trim, slightly arched top and rounded pointed base. Readable at tiny size. Exactly one badge. Text verbatim: K. No other letters, objects, or symbols.",
+      "edit_history": [
+        {
+          "mode": "edit",
+          "reference_source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-da000b0c-9c2d-452a-b680-744c1b626416.png",
+          "prompt": "Use case: precise-object-edit\nAsset type: transparent PNG low-pay K symbol for WinnerOMart.\nInput image: edit target, the existing K badge.\nPrimary request: Correct ONLY the badge's inset enamel theme color from olive/yellow-green to unmistakable rich GOLDEN YELLOW. Use warm saturated sunflower gold in highlights and deep honey-amber in shadows; absolutely no olive, green, lime, yellow-green or khaki in the badge face. This is a gold/yellow K symbol, not a green K.\nInvariants: preserve the exact shield silhouette, composition, ivory capital K and its letter shape, metallic gold raised border, bevels, lighting direction, glossy hand-painted 3D rendering, scale and transparent margins. Preserve genuinely transparent background and alpha; no background rectangle. Keep the ivory K clearly readable with existing dark amber edge/shadow against the golden-yellow enamel. No new objects, no additional text, no watermark."
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: One elegant three-dimensional supermarket aisle badge for the low symbol Q: large embossed ivory serif capital Q on a rich emerald-green enamel shield, polished gold bevelled trim, slightly arched top and rounded pointed base. Readable at tiny size. Exactly one badge. Text verbatim: Q. No other letters, objects, or symbols.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-cd66475e-2294-49d0-b99d-a90087d9e31d.png",
+      "file": "web/assets/symbol-L3.png",
+      "transparent_background": true
+    },
+    {
+      "id": "L4",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: One elegant three-dimensional supermarket aisle badge for the low symbol J: large embossed ivory serif capital J on a deep sapphire-blue enamel shield, polished gold bevelled trim, slightly arched top and rounded pointed base. Readable at tiny size. Exactly one badge. Text verbatim: J. No other letters, objects, or symbols.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-706d2e08-4a91-4696-a560-1eaa6da41b06.png",
+      "file": "web/assets/symbol-L4.png",
+      "transparent_background": true
+    },
+    {
+      "id": "COIN",
+      "prompt": "Use case: stylized-concept\nAsset type: one isolated transparent PNG reel symbol for WinnerOMart, a premium midnight-supermarket slot game.\nStyle/medium: polished hand-painted 3D cartoon game art, subtly eccentric retail products, rounded sculpted forms, rich clean colors, bevelled edges, bright upper-left studio highlights with subtle cool rim light, crisp silhouette readable at 90 pixels, high-end casino art finish, original design.\nComposition: square canvas; exactly ONE symbol, fully visible, centered, fills about 80% of the canvas with even 10% transparent margin. Front-facing to slight three-quarter view. Genuinely transparent background, no floor plane, no background tile, no rectangular card, no interface, no caption, no watermark, no real logos. No extra objects unless explicitly part of the symbol.\n\nSubject: Exactly one collectable supermarket loyalty coin, upright face-on round thick gold coin with milled edge, clean embossed capital C centered on a warm satin-gold face, small tasteful laurel relief around the rim, bright raised specular bevel, crisp readable silhouette. Text verbatim: C. No other coins, no pile, no extra objects. This is an attached tiny reel token, keep the design bold and simple.",
+      "source": "C:\\Users\\rapid\\.codex\\generated_images\\01a1e83a-c41c-73f2-936d-1e9cc3b32695\\exec-f35866d6-fe2f-40e5-bb14-2c29dfba1a04.png",
+      "file": "web/assets/symbol-COIN.png",
+      "transparent_background": true
+    }
+  ]
+}
