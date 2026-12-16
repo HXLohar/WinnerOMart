@@ -6,36 +6,112 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'">
   <title>WinnerOMart</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="effects.css">
+  <script src="reels.js" defer></script>
   <script src="game.js" defer></script>
 </head>
 <body>
   <div class="store-scene" aria-hidden="true"></div>
-  <header>
-    <div class="brand"><span class="brand-mark">W</span><div><h1>WINNER<span>O</span>MART</h1><p>THE MIDNIGHT SHIFT</p></div></div>
-    <nav aria-label="工具列"><button id="rules-open" class="subtle">ⓘ <span>玩法</span></button><button id="details-open" class="subtle">☷ <span>本轉明細</span></button><button id="test-open" class="subtle">⚙ <span>測試</span></button><button id="reset" class="subtle">↺ <span>重設</span></button></nav>
-  </header>
   <main>
-    <div class="promo-sign"><span>OPEN</span><strong>ALL<br>NIGHT</strong><small>每一層<br>都有好事發生</small><div class="promo-star">★</div></div>
-    <section class="game-area" aria-label="遊戲區">
-      <div class="board-frame">
-        <div id="coin-counter" class="coin-counter" hidden aria-label="金幣收集進度"><img src="assets/symbol-COIN.png" alt=""><strong id="coin-count">0/5</strong><div id="coin-progress" class="coin-progress"></div></div><span id="testing-tag" hidden>測試模式</span>
-        <div class="board-wrap"><div id="board" class="board" role="img" aria-label="六軸四列盤面"></div><svg id="line-overlay" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-      </div>
-      <div id="buffs" class="buffs" aria-label="生效增益"></div>
-      <div id="status" class="status visually-hidden" role="status" aria-live="polite">正在連接遊戲引擎…</div>
-      <div class="controls">
-        <div class="meter"><span>BALANCE</span><strong id="balance">10,000</strong></div>
-        <div class="bet-control"><label for="bet">BET</label><select id="bet" disabled><option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>50</option><option>100</option></select></div>
-        <div class="meter win-meter"><span>WIN</span><strong id="win">0</strong></div>
-        <button id="buy-open" class="buy-ticket" aria-label="購買免費旋轉" title="購買免費旋轉" disabled><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h4l4 16h14l4-11H9M12 26h.01M24 26h.01"/></svg></button>
+    <h1 aria-label="WinnerOMart">
+      <svg viewBox="0 0 640 80" aria-hidden="true">
+        <defs>
+          <linearGradient id="cream" x2="0" y2="1">
+            <stop stop-color="white"/><stop offset="1" stop-color="#ffe1a0"/>
+          </linearGradient>
+          <radialGradient id="gold"><stop stop-color="#ffe776"/><stop offset="1" stop-color="#ff9c00"/></radialGradient>
+        </defs>
+        <g fill="url(#cream)" stroke="#fff4d6" stroke-width="1.7" font-size="58" font-family="Arial Black, Arial" font-weight="900" transform="skewX(-14)">
+          <text x="61" y="59" textLength="255" lengthAdjust="spacingAndGlyphs">WINNER</text>
+          <text x="414" y="59" textLength="182" lengthAdjust="spacingAndGlyphs">MART</text>
+        </g>
+        <g transform="translate(358 40)" fill="url(#gold)">
+          <circle r="28" fill="none" stroke="url(#gold)" stroke-width="11"/>
+          <path d="M-2 -14A14 14 0 1 0 13 5A11 11 0 0 1 -2 -14Z"/>
+          <path d="M7 -10Q7 -3 12 -3Q7 -3 7 4Q7 -3 2 -3Q7 -3 7 -10" fill="#fff9cc"/>
+        </g>
+      </svg>
+    </h1>
+    <button id="menu-open" class="floating" aria-label="選單" aria-haspopup="dialog">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 23H84 M16 50H84 M16 77H84" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg>
+    </button>
+    <button id="buy-open" class="floating" aria-label="購買免費旋轉" title="購買免費旋轉" disabled>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 4H6L11 21H25L30 9H8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="13" cy="27" r="3"/><circle cx="24" cy="27" r="3"/></svg>BUY
+    </button>
+    <button id="bet-open" class="floating" aria-label="調整投注" title="調整投注" disabled>
+      <svg viewBox="0 0 110 100" aria-hidden="true">
+        <defs><g id="stack" stroke="#061123" stroke-width="3">
+          <path d="M1 13V43A29 12 0 0 0 59 43V13"/>
+          <path d="M1 23A29 12 0 0 0 59 23M1 33A29 12 0 0 0 59 33" fill="none"/>
+          <ellipse cx="30" cy="13" rx="29" ry="12"/>
+        </g></defs>
+        <use href="#stack" x="3" y="12"/><use href="#stack" x="31" y="41"/>
+        <path d="M86 8V36M72 22H100" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button id="auto-open" class="floating" aria-label="自動旋轉" disabled>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M94 95A49 49 0 1 1 96 26" stroke="currentColor" stroke-width="11" fill="none"/>
+        <path d="M77 38L108 8L107 43Z"/>
+      </svg>
+      <span class="auto-label">AUTO</span>
+      <span class="stop-label">STOP <strong id="auto-count"></strong></span>
+    </button>
+    <button id="spin" class="floating" aria-label="旋轉" disabled>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M104 72A45 45 0 1 1 97 34" stroke="currentColor" stroke-width="15" fill="none"/>
+        <path d="M80 43L111 18L110 53Z" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/>
+      </svg>
+    </button>
+    <section class="board-frame" aria-label="遊戲區">
+      <div class="board-wrap">
+        <div id="board" class="board" role="img" aria-label="六軸四列盤面"></div>
+        <svg id="line-overlay" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true"></svg>
       </div>
     </section>
-    <aside class="machine-rail" aria-label="電梯與旋轉控制">
-      <button id="spin" class="spin" aria-label="旋轉" disabled>旋轉 <span>↻</span></button>
-      <div class="bonus-total" aria-label="免費旋轉累計"><strong id="bonus-total">0</strong></div>
-    </aside>
+    <span id="testing-tag" hidden>測試模式</span>
+    <div id="floor-title"></div>
+    <div id="floor-rail" aria-label="樓層">
+      <span data-level="6">6F</span><span data-level="5">5F</span><span data-level="4">4F</span>
+      <span data-level="3">3F</span><span data-level="2">2F</span><span data-level="1">1F</span>
+    </div>
+    <div id="coin-counter" hidden aria-label="金幣收集進度">
+      <strong id="coin-count"></strong><div id="coin-progress"></div>
+    </div>
+    <div id="buffs" aria-label="生效增益"></div>
+    <div class="spin-progress">FREE SPINS<strong><span id="spin-index"></span> / <span id="spin-total"></span></strong></div>
+    <div id="status" role="status" aria-live="polite">正在連接遊戲引擎…</div>
   </main>
-  <footer><span>WINNEROMART · 非官方續作原型</span><span>僅限模擬點數 · 無真錢或儲值</span></footer>
+  <footer>
+    <div>BALANCE <strong id="balance">10,000</strong></div>
+    <div class="win-meter">WIN <strong id="win">0</strong></div>
+    <div class="bonus-total" hidden>TOTAL WIN <strong id="bonus-total">0</strong></div>
+    <div>BET <button id="bet" aria-label="調整投注" disabled>1</button></div>
+  </footer>
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <div class="dialog-heading"><h2 id="menu-title">選單</h2><button class="close" data-close="menu-dialog" aria-label="關閉">×</button></div>
+    <nav>
+      <button id="rules-open">玩法與支付表</button>
+      <button id="details-open">本轉明細</button>
+      <button id="test-open">測試面板</button>
+      <button id="reset">重設遊戲</button>
+    </nav>
+    <p class="muted">非官方續作原型 · 僅限模擬點數，無真錢或儲值</p>
+  </dialog>
+  <dialog id="bet-dialog" aria-labelledby="bet-title">
+    <div class="dialog-heading"><h2 id="bet-title">每轉投注點數</h2><button class="close" data-close="bet-dialog" aria-label="關閉">×</button></div>
+    <div class="choices">
+      <button data-bet="1">1</button><button data-bet="2">2</button><button data-bet="5">5</button>
+      <button data-bet="10">10</button><button data-bet="20">20</button><button data-bet="50">50</button><button data-bet="100">100</button>
+    </div>
+  </dialog>
+  <dialog id="auto-dialog" aria-labelledby="auto-title">
+    <div class="dialog-heading"><h2 id="auto-title">自動旋轉次數</h2><button class="close" data-close="auto-dialog" aria-label="關閉">×</button></div>
+    <div class="choices">
+      <button data-auto="10">10</button><button data-auto="25">25</button><button data-auto="50">50</button><button data-auto="100">100</button>
+    </div>
+    <p class="muted">選擇次數後開始旋轉，按 STOP 可停止。</p>
+  </dialog>
   <dialog id="details-dialog" aria-labelledby="details-heading"><div class="dialog-heading"><h2 id="details-heading">本轉明細與特殊功能</h2><button class="close" data-close="details-dialog" aria-label="關閉本轉明細">×</button></div>
       <div class="round-info"><span id="location"></span><span id="round-label"></span><span id="feature-indicator"></span></div>
       <div class="feature-banner"><div><span class="eyebrow" id="mode-label"></span><h2 id="feature-title"></h2></div></div>

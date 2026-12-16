@@ -1,10 +1,10 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const SYMBOLS = {
-  H1: ['神秘店員', 'high'], M1: ['午夜穀物', 'medium'],
-  M2: ['奇妙罐頭', 'medium'], M3: ['萬能噴霧', 'medium'], M4: ['特級捲紙', 'medium'],
+  H1: ['神秘店員', 'high'], M1: ['藍色牛奶盒', 'medium'],
+  M2: ['綠色汽水罐', 'medium'], M3: ['葡萄飲料', 'medium'], M4: ['紅色杯麵', 'medium'],
   L1: ['A', 'low'], L2: ['K', 'low'], L3: ['Q', 'low'], L4: ['J', 'low'],
-  W: ['WILD', 'wild'], S: ['SCATTER', 'scatter'],
+  W: ['彩虹 WILD', 'wild'], S: ['BONUS 金星（Scatter）', 'scatter'],
   MYSTERY: ['MYSTERY', 'mystery'], WHEEL_UPGRADE: ['UPGRADE', 'upgrade'],
 };
 const FEATURES = ['', '展開 Wild · 保證到貨', '神秘貨架 · 6–12 個驚喜', '倍數促銷 · 限時加倍', '精品專區 · 只留好貨', '幸運轉盤 · 立即開獎'];
@@ -25,61 +25,97 @@ function status(text, error = false) {
   $('status').textContent = text;
   $('status').classList.toggle('error', error);
 }
-function lock(value) {
-  clearTimeout(bonusTimer);
-  busy = value;
-  for (const id of ['spin', 'reset', 'test-apply', 'board-apply']) $(id).disabled = value;
-  $('bet').disabled = value || Boolean(state?.floor);
-  $('buy-open').disabled = value || Boolean(state?.floor);
+let autoRemaining = 0;
+function updateControls() {
+  const automatic = autoRemaining > 0;
+  const floor = Boolean(state?.floor);
+  document.body.classList.toggle('autoplay', automatic);
+  document.body.classList.toggle('retry', floor && autoStopped);
+  $('auto-count').textContent = autoRemaining;
+  $('auto-open').disabled = !automatic && (busy || floor);
+  $('auto-open').ariaLabel = automatic ? '停止自動旋轉，剩餘 ' + autoRemaining + ' 次' : '自動旋轉';
+  for (const id of ['reset','test-apply','board-apply']) $(id).disabled = busy;
+  for (const id of ['bet','bet-open','buy-open']) $(id).disabled = busy || floor || automatic;
   for (const button of document.querySelectorAll('[data-buy]')) {
-    button.disabled = value || Boolean(state?.floor) || Number(state?.balance) < Number(state?.bet) * rules.bonus_buy_costs[button.dataset.buy];
+    button.disabled = $('buy-open').disabled || Number(state.balance) < state.bet * rules.bonus_buy_costs[button.dataset.buy];
   }
-  $('spin').disabled = value || (Boolean(state?.floor) && !autoStopped);
+  $('spin').disabled = busy || automatic || (floor && !autoStopped);
+}
+function lock(value) {
+  busy = value;
+  clearTimeout(bonusTimer);
+  updateControls();
   if (!value) scheduleBonus();
+}
+// Only one scheduler owns the bridge. Free spins take priority over paid turns.
+function canSchedule() {
+  return !busy && !autoStopped && (state?.floor || autoRemaining) && !document.querySelector('dialog[open]');
 }
 function scheduleBonus() {
   clearTimeout(bonusTimer);
-  if (busy || autoStopped || !state?.floor || document.querySelector('dialog[open]')) return;
-  bonusTimer = setTimeout(() => {
-    if (!busy && state?.floor && !document.querySelector('dialog[open]')) spin();
-  }, 200);
+  if (!canSchedule()) return;
+  if (!state.floor && Number(state.balance) < Number(state.bet)) {
+    autoRemaining = 0;
+    updateControls();
+    status('餘額不足，自動旋轉已停止。', true);
+    return;
+  }
+  bonusTimer = setTimeout(() => { if (canSchedule()) spin(); }, 200);
 }
 function drawSpin(floor, index = 1, total = 5) {
-  $('spin').classList.toggle('bonus-spin', Boolean(floor));
-  $('spin').replaceChildren(node('span', floor ? `${index}/${total}` : '↻'));
-  $('spin').setAttribute('aria-label', floor ? `${floor}F 第 ${index} 轉，共 ${total} 轉` : '旋轉');
+  $('spin-index').textContent = index;
+  $('spin-total').textContent = total;
+  $('spin').ariaLabel = floor ? '繼續免費旋轉' : '旋轉';
+}
+const scenes = Array.from({length:7}, (_,floor) => {
+  const img = new Image();
+  img.src = 'assets/floor-' + floor + '.webp';
+  return img;
+});
+function showScene(floor) {
+  document.body.dataset.floor = floor;
+  document.body.classList.toggle('bonus', Boolean(floor));
+  const scene = document.querySelector('.store-scene');
+  scene.style.backgroundImage = 'url("' + scenes[floor].src + '"), url("' + scenes[0].src + '")';
+  $('floor-title').textContent = floor + 'F · ' + rules.floors[floor];
+  for (const item of document.querySelectorAll('[data-level]')) {
+    item.classList.toggle('active', Number(item.dataset.level) === floor);
+  }
 }
 async function api(method, ...args) {
   const response = await window.pywebview.api[method](...args);
   if (!response.ok) throw new Error(response.error);
   return response.state;
 }
+function makeReel(column, col, coins, multipliers) {
+  const reel = node('div', undefined, 'reel');
+  column.forEach((symbol, row) => {
+    const [title, kind] = SYMBOLS[symbol];
+    const cell = node('div', undefined, `cell ${kind}`);
+    cell.dataset.symbol = symbol;
+    cell.dataset.col = col; cell.dataset.row = row;
+    cell.setAttribute('aria-label', `軸 ${col + 1} 列 ${row + 1}：${title}`);
+    const image = node('img', undefined, 'art product-art');
+    image.src = `assets/symbol-${symbol}.png`;
+    image.alt = ''; image.draggable = false;
+    cell.append(image);
+    cell.append(node('span', title, 'symbol-name'));
+    if (coins.some(([c, r]) => c === col && r === row)) {
+      const coin = node('img', undefined, 'coin');
+      coin.src = 'assets/symbol-COIN.png'; coin.alt = '附著金幣'; coin.draggable = false;
+      cell.append(coin);
+      cell.setAttribute('aria-label', `軸 ${col + 1} 列 ${row + 1}：${title}，附有金幣`);
+    }
+    if (multipliers[symbol] > 0) cell.append(node('span', `×${multipliers[symbol]}`, 'times'));
+    reel.append(cell);
+  });
+  return reel;
+}
 function drawBoard(grid, coins = [], multipliers = {}) {
   $('board').replaceChildren();
   $('line-overlay').replaceChildren();
   grid.forEach((column, col) => {
-    const reel = node('div', undefined, 'reel');
-    column.forEach((symbol, row) => {
-      const [title, kind] = SYMBOLS[symbol];
-      const cell = node('div', undefined, `cell ${kind}`);
-      cell.dataset.symbol = symbol;
-      cell.dataset.col = col; cell.dataset.row = row;
-      cell.setAttribute('aria-label', `軸 ${col + 1} 列 ${row + 1}：${title}`);
-      const image = node('img', undefined, 'art product-art');
-      image.src = `assets/symbol-${symbol}.png`;
-      image.alt = ''; image.draggable = false;
-      cell.append(image);
-      cell.append(node('span', title, 'symbol-name'));
-      if (coins.some(([c, r]) => c === col && r === row)) {
-        const coin = node('img', undefined, 'coin');
-        coin.src = 'assets/symbol-COIN.png'; coin.alt = '附著金幣'; coin.draggable = false;
-        cell.append(coin);
-        cell.setAttribute('aria-label', `軸 ${col + 1} 列 ${row + 1}：${title}，附有金幣`);
-      }
-      if (multipliers[symbol] > 0) cell.append(node('span', `×${multipliers[symbol]}`, 'times'));
-      reel.append(cell);
-    });
-    $('board').append(reel);
+    $('board').append(makeReel(column, col, coins, multipliers));
   });
   $('board').setAttribute('aria-label', grid.map((col, i) => `軸${i + 1}：${col.map(label).join('、')}`).join('；'));
 }
@@ -114,13 +150,14 @@ function drawCoins(total) {
 }
 function render(current) {
   state = current;
-  document.body.dataset.floor = current.floor;
+  showScene(current.floor);
   const round = current.last_result;
   $('balance').textContent = number(current.balance);
-  $('bet').value = current.bet;
+  $('bet').textContent = number(current.bet);
   $('bonus-total').textContent = number(current.bonus_total);
-  $('bonus-total').parentElement.hidden = !current.floor && Number(current.bonus_total) === 0;
+  $('bonus-total').parentElement.hidden = !current.floor && !round?.floor;
   $('win').textContent = number(round?.total || 0);
+  $('win').parentElement.hidden = Boolean(current.floor || round?.floor || !Number(round?.total));
   $('location').textContent = current.floor ? `FLOOR ${current.floor} / ${current.floor_name}` : 'GROUND FLOOR / 大廳';
   $('testing-tag').hidden = !current.testing;
   drawSpin(current.floor, Math.max(1, current.floor_spins_played), current.floor_spins_total);
@@ -138,7 +175,7 @@ function render(current) {
   const wheelEvent = round?.events.find(event => event.type === 'wheel');
   drawWheel(current.wheel || wheelEvent?.wheel || round?.wheel, current.wheel ? [] : wheelEvent?.path || []);
   const indicatorWheel = current.wheel || wheelEvent?.wheel;
-  $('feature-indicator').textContent = values ? `符號倍數最高 ×${Math.max(1, ...Object.values(values))} · 點擊「本轉明細」查看` : indicatorWheel ? `轉盤中心獎 ${number(indicatorWheel.center)}× · 點擊「本轉明細」查看` : '收集 3 個以上 SCATTER 開啟免費旋轉';
+  $('feature-indicator').textContent = values ? `符號倍數最高 ×${Math.max(1, ...Object.values(values))} · 點擊「本轉明細」查看` : indicatorWheel ? `轉盤中心獎 ${number(indicatorWheel.center)}× · 點擊「本轉明細」查看` : '收集 3 個以上 BONUS 金星 開啟免費旋轉';
   $('round-label').textContent = round?.purchase ? `購買 ${round.purchase}S 免費旋轉` : round ? `上轉：${round.floor ? round.floor + 'F' : '主遊戲'}${round.feature ? ' · 功能 ' + round.feature : ''}` : '準備旋轉';
   $('mode-label').textContent = current.floor ? `BONUS BUNDLE / ${current.floor}F` : round?.feature ? `SPECIAL OFFER / FEATURE ${round.feature}` : 'WELCOME TO THE STORE';
   $('feature-title').textContent = current.floor ? FLOOR_EFFECTS[current.floor] : round?.feature ? FEATURES[round.feature] : '今日的驚喜，正在上架。';
@@ -155,12 +192,14 @@ function render(current) {
     $('receipt-time').textContent = round.purchase ? '購買' : `#${turn}`;
     if (round.wins.length) showLine(round.wins[0]);
   } else {
-    drawBoard(Array.from({length: 6}, (_, col) => Array.from({length: 4}, (_, row) => Object.keys(SYMBOLS)[(col + row) % 9])));
+    drawBoard(Array.from({length: 6}, (_, col) => Array.from({length: 4}, (_, row) => [
+      ['L1','M2','L4','M1'], ['M1','L3','M3','L2'], ['M2','H1','W','L1'],
+      ['L2','M4','M2','L4'], ['M3','L1','L3','M3'], ['L4','L2','M1','S']
+    ][col][row])));
     $('events').replaceChildren(node('li', '歡迎光臨。請按旋轉開始。'));
     $('receipt-time').textContent = '—';
   }
-  $('bet').disabled = busy || Boolean(current.floor);
-  $('buy-open').disabled = busy || Boolean(current.floor);
+  updateControls();
 }
 function describe(event) {
   switch (event.type) {
@@ -182,22 +221,57 @@ function describe(event) {
     default: return '';
   }
 }
-async function animateRound(round) {
-  drawBoard(round.original, round.coin_cells, round.multipliers);
-  await pause(250);
+async function elevator(next) {
+  const doors = node('div', undefined, 'lift');
+  const destination = next.floor ? next.floor + 'F · ' + rules.floors[next.floor] : 'G · 大廳';
+  doors.append(node('strong', destination));
+  document.body.append(doors);
+  try {
+    await Promise.all([pause(470), Promise.race([scenes[next.floor].decode().catch(() => {}), pause(1300)])]);
+    render(next);
+    await pause(550);
+    doors.classList.add('opening');
+    await pause(460);
+  } finally { doors.remove(); }
+}
+async function collectCoins(event) {
+  const slots = document.querySelectorAll('.coin-slot:not(.collected)');
+  const flights = [];
+  document.querySelectorAll('.cell .coin').forEach((coin, i) => {
+    if (!slots[i]) return;
+    const from = coin.getBoundingClientRect(), to = slots[i].getBoundingClientRect();
+    const flying = coin.cloneNode();
+    flying.className = 'flying';
+    Object.assign(flying.style, {left: from.left+'px', top: from.top+'px', width: from.width+'px'});
+    document.body.append(flying);
+    coin.hidden = true;
+    const dx = to.left - from.left, dy = to.top - from.top;
+    const short = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animation = flying.animate([
+      {transform:'translate(0,0)'},
+      {transform:'translate('+dx*.55+'px,'+(dy*.5-60)+'px) scale(1.45)'},
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+to.width/from.width+')'}
+    ], {duration:short ? 1 : 530, delay:short ? 0 : i*70, easing:'ease-in-out'});
+    flights.push(animation.finished.finally(() => flying.remove()));
+  });
+  await Promise.allSettled(flights);
+  drawCoins(event.total);
+}
+async function animateRound(next) {
+  const round = next.last_result;
+  if (round.purchase) drawBoard(round.original, round.coin_cells, round.multipliers);
+  else await spinReels(round, turn);
+  await pause(160);
   for (const event of round.events) {
     status(describe(event));
-    if (event.type === 'reels_stop') drawBoard(event.grid, event.coin_cells, round.multipliers);
+    if (event.type === 'reels_stop') continue;
     if (event.type === 'mystery') {
       drawBoard(event.grid, round.coin_cells, round.multipliers);
       await pause(500);
     }
     if (event.type === 'coins') {
-      $('board').classList.add('collecting');
-      await pause(450);
-      $('board').classList.remove('collecting');
+      await collectCoins(event);
       drawBoard(round.revealed, [], round.multipliers);
-      drawCoins(event.total);
     }
     if (event.type === 'wild_expand') {
       drawBoard(event.grid, [], round.multipliers);
@@ -212,7 +286,23 @@ async function animateRound(round) {
     }
     if (event.type === 'lines') {
       $('win').textContent = number(event.amount);
+      if (!round.floor) {
+        $('win').parentElement.hidden = !Number(event.amount);
+        $('bonus-total').parentElement.hidden = true;
+      }
       if (round.wins.length) showLine(round.wins[0]);
+    }
+    if (event.type === 'scatter') {
+      drawSpin(round.floor, round.spin_number, round.spin_total);
+      $('spin-total').animate([{color:'#ffe08a',scale:'1.25'},{color:'white',scale:'1'}], {duration:400});
+    }
+    if (event.type === 'bonus_end' || (event.type === 'elevator' && !event.to)) {
+      const end = event.type === 'bonus_end';
+      const toast = node('div', end ? 'TOTAL WIN  ' + number(event.total) : '電梯故障', 'award');
+      if (end) $('bonus-total').textContent = number(event.total);
+      document.body.append(toast);
+      await pause(end ? 1500 : 850);
+      toast.remove();
     }
     if (event.type === 'wheel') {
       $('wheel-path').textContent = ''; $('wheel-award').textContent = '…'; $('wheel-dialog').showModal();
@@ -229,26 +319,31 @@ async function animateRound(round) {
       } finally { $('wheel-dialog').close(); }
     } else await pause(250);
   }
-  drawBoard(round.grid, [], round.multipliers);
+  if (state.floor !== next.floor) await elevator(next);
+  else render(next);
 }
 async function spin() {
   if (busy) return;
+  const paidAuto = !state.floor && autoRemaining > 0;
   autoStopped = false;
   if (state.floor) drawSpin(state.floor, state.floor_spins_played + 1, state.floor_spins_total);
-  lock(true); status('貨架補貨中…'); $('board').classList.add('spinning');
+  lock(true); status('貨架補貨中…');
   try {
     const result = await api('spin');
-    if (result.last_result.floor) drawSpin(result.last_result.floor, result.last_result.spin_number, result.last_result.spin_total);
-    await pause(350); $('board').classList.remove('spinning');
+    if (paidAuto && autoRemaining) {
+      autoRemaining--;
+      updateControls();
+    }
+    if (result.last_result.floor) drawSpin(result.last_result.floor, result.last_result.spin_number, state.floor_spins_total);
     turn += 1;
-    await animateRound(result.last_result);
-    render(result);
+    await animateRound(result);
     status(`本轉獲得 ${number(result.last_result.total)} 點。${result.floor ? `目前 ${result.floor}F，剩餘 ${result.spins_left} 轉。` : '準備好下一次驚喜了嗎？'}`);
   } catch (error) {
+    autoRemaining = 0;
     autoStopped = true;
     try { render(await api('get_state')); } catch (_) { /* Preserve the last visible state if the bridge is unavailable. */ }
     status(error.message, true);
-  } finally { $('board').classList.remove('spinning'); lock(false); }
+  } finally { lock(false); }
 }
 function showBuyOptions() {
   if (busy || state.floor) return;
@@ -258,7 +353,7 @@ function showBuyOptions() {
   for (const [scatters, multiplier] of Object.entries(rules.bonus_buy_costs)) {
     const count = Number(scatters), cost = Number(state.bet) * multiplier;
     const card = node('div', undefined, 'buy-option');
-    card.append(node('span', `${scatters} SCATTERS`, 'eyebrow'),
+    card.append(node('span', scatters + ' × BONUS', 'eyebrow'),
       node('h3', `${['普通', '高級', '超級'][count - 3]}免費旋轉`),
       node('p', `${count - 2} 種隨機增益`, 'muted'),
       node('strong', `${multiplier}×`, 'buy-multiplier'));
@@ -267,6 +362,9 @@ function showBuyOptions() {
     button.disabled = Number(state.balance) < cost;
     if (button.disabled) button.textContent = `餘額不足 · 需 ${number(cost)} 點`;
     button.addEventListener('click', () => buyBonus(count));
+    const badge = node('img', undefined, 'purchase-art');
+    badge.src = 'assets/symbol-S.png'; badge.alt = '';
+    card.prepend(badge);
     card.append(button); $('buy-options').append(card);
   }
   $('buy-dialog').showModal();
@@ -278,8 +376,7 @@ async function buyBonus(scatters) {
     const result = await api('buy_bonus', scatters);
     autoStopped = false;
     $('buy-dialog').close();
-    await animateRound(result.last_result);
-    render(result);
+    await animateRound(result);
     status(`已購買 ${scatters}S 免費旋轉。目前 ${result.floor}F，剩餘 ${result.spins_left} 轉。`);
   } catch (error) {
     try {render(await api('get_state'));} catch (_) { /* Keep the visible state if disconnected. */ }
@@ -290,7 +387,7 @@ async function buyBonus(scatters) {
 function makeRules() {
   const content = $('rules-content'); content.className = 'rules-copy';
   const paragraphs = [
-    ['基本玩法', '六軸四列，20 條固定支付線；從左至右連續 3–6 個同種符號中獎。總投注為 base bet；每條線直接乘下表倍率，不除以 20。Wild 代替普通符號，僅六連 Wild 自身支付 100×；首個非 Wild 是特殊符號時不支付。'],
+    ['基本玩法', '金色 BONUS 星星為 Scatter，彩虹 W 為 Wild。六軸四列，20 條固定支付線；從左至右連續 3–6 個同種符號中獎。總投注為 base bet；每條線直接乘下表倍率，不除以 20。Wild 代替普通符號，僅六連 Wild 自身支付 100×；首個非 Wild 是特殊符號時不支付。'],
     ['主遊戲限時功能 · 合計 1%', '五種功能各 0.20%，只作用於當轉，且不出 Scatter 或金幣。① 保證至少一個 Wild 並展開整軸。② 6–12 個 Mystery。③ 隨機選 3–6 種普通符號，各獲得 5／10／15／25／30／50／100 倍，均勻抽取。④ 移除 A／K／Q／J。⑤ 全新轉盤；0–4 個升級符號的暫定機率為 59%／40%／0.8%／0.15%／0.05%，軸 2–5 可出現，轉後立即開獎。'],
     ['免費旋轉與增益', '3／4／5 個 Scatter 觸發免費旋轉，分別隨機、不重複選 1／2／3 種增益：每層 6 轉、電梯不故障、每層起始 1 金幣、Scatter +3 轉。通常每層 5 轉、0 金幣，Scatter +2 轉。起始樓層機率：1–6F 為 81%／15%／2.7%／1.1%／0.19%／0.01%。'],
     ['購買免費旋轉', Object.entries(rules.bonus_buy_costs).map(([scatters, cost]) => `${scatters}S：總費用 ${cost}× 總投注，獲得 ${Number(scatters) - 2} 種隨機增益`).join('；') + '。直接使用相同的免費旋轉規則與起始樓層機率，不另扣主遊戲投注，也不結算主遊戲線獎。免費旋轉期間不能再購買。'],
@@ -332,19 +429,51 @@ async function boot() {
 }
 $('spin').addEventListener('click', spin);
 $('buy-open').addEventListener('click', showBuyOptions);
-$('bet').addEventListener('change', async () => {
-  lock(true);
-  try { render(await api('set_bet', $('bet').value)); } catch (error) { $('bet').value = state.bet; status(error.message, true); } finally {lock(false);}
-});
-for (const name of ['rules', 'test', 'details']) $(`${name}-open`).addEventListener('click', () => $(`${name}-dialog`).showModal());
+$('menu-open').onclick = () => $('menu-dialog').showModal();
+$('auto-open').onclick = () => {
+  if (autoRemaining) {
+    autoRemaining = 0;
+    updateControls();
+    scheduleBonus();
+  } else $('auto-dialog').showModal();
+};
+for (const button of document.querySelectorAll('[data-auto]')) {
+  button.onclick = () => {
+    if (busy || state.floor || autoRemaining) return;
+    autoRemaining = Number(button.dataset.auto);
+    autoStopped = false;
+    $('auto-dialog').close();
+    lock(false);
+  };
+}
+$('bet').onclick = $('bet-open').onclick = () => {
+  for (const button of document.querySelectorAll('[data-bet]')) {
+    button.setAttribute('aria-pressed', Number(button.dataset.bet) === Number(state.bet));
+  }
+  $('bet-dialog').showModal();
+};
+for (const button of document.querySelectorAll('[data-bet]')) {
+  button.onclick = async () => {
+    if (busy || state.floor || autoRemaining) return;
+    lock(true);
+    $('bet-dialog').close();
+    try { render(await api('set_bet', button.dataset.bet)); }
+    catch (error) { status(error.message, true); }
+    finally { lock(false); }
+  };
+}
+for (const name of ['rules', 'test', 'details']) $(name + '-open').onclick = () => {
+  $('menu-dialog').close();
+  $(name + '-dialog').showModal();
+};
 for (const button of document.querySelectorAll('[data-close]')) button.addEventListener('click', () => $(button.dataset.close).close());
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.addEventListener('close', scheduleBonus);
 }
-$('reset').addEventListener('click', () => {if (!busy) $('reset-dialog').showModal();});
+$('reset').addEventListener('click', () => {if (!busy) { $('menu-dialog').close(); $('reset-dialog').showModal(); }});
 $('reset-confirm').addEventListener('click', async () => {
   $('reset-dialog').close(); lock(true);
-  try {turn = 0; render(await api('reset')); autoStopped = false; status('遊戲已重設。歡迎再次光臨。');} catch(error) {status(error.message, true);} finally {lock(false);}
+  try {autoRemaining = 0; turn = 0; render(await api('reset')); autoStopped = false; status('遊戲已重設。歡迎再次光臨。');} catch(error) {status(error.message, true);} finally {lock(false);}
 });
 $('test-floor').addEventListener('change', () => {
   const bonus = $('test-floor').value !== '0'; $('test-feature').disabled = bonus;
@@ -359,7 +488,7 @@ $('test-apply').addEventListener('click', async () => {
     const buffs = [...document.querySelectorAll('#test-dialog input[type=checkbox]:checked')].map(input => input.value);
     const feature = $('test-feature').value === 'random' ? null : Number($('test-feature').value);
     const result = await api('configure_test', seed, Number($('test-floor').value), buffs, feature);
-    turn = 0; render(result); autoStopped = false; $('test-message').textContent = '設定已套用，遊戲已重設。'; status('測試模式已啟用。');
+    autoRemaining = 0; turn = 0; render(result); autoStopped = false; $('test-message').textContent = '設定已套用，遊戲已重設。'; status('測試模式已啟用。');
   } catch(error) {$('test-message').textContent = error.message;} finally {lock(false);}
 });
 $('board-apply').addEventListener('click', async () => {

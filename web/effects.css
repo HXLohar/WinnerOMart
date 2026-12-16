@@ -1,0 +1,87 @@
+.store-scene { filter:brightness(.76); }
+.win-meter, .bonus-total { position:absolute; left:50%; transform:translateX(-50%); }
+.purchase-art { display:block; height:min(13vh,120px); margin:0 auto 1vh; filter:drop-shadow(0 0 13px var(--accent)); }
+#buy-dialog { margin:auto auto 8vh; }
+#buy-dialog[open] { animation:rise .25s ease-out; }
+@keyframes rise { from { opacity:0; transform:translateY(4vh); } }
+.lift, .award, .flying { position:fixed; pointer-events:none; z-index:10; }
+.lift { inset:0 0 4.6vh; display:grid; place-items:center; overflow:hidden; }
+.lift::before, .lift::after {
+  content:""; position:absolute; inset:0 50% 0 0;
+  background:linear-gradient(90deg,#12293b,#476477 10%,#182e43 38%,#32516b 92%,#041822 98%,#64fce5 99%,#081321);
+  border-block:1vh solid #041720; animation:shut .44s ease-in-out both;
+}
+.lift::after { inset:0 0 0 50%; transform:scaleX(-1); --exit:100%; }
+@keyframes shut { from { translate:var(--exit,-100%) 0; } to { translate:0 0; } }
+.lift strong, .award {
+  background:#041721f5; border:2px solid var(--mint); border-radius:2vh;
+  font-size:5vh; font-weight:900; color:var(--gold); padding:2vh 4vw;
+  box-shadow:0 0 4vh #17ffe655; animation:rise .2s .38s backwards;
+}
+.lift strong { z-index:1; }
+.lift.opening::before,.lift.opening::after { animation:lift-open .44s ease-in-out both; }
+@keyframes lift-open { to { translate:var(--exit,-100%) 0; } }
+.lift.opening strong { opacity:0; }
+.award { top:50%; left:50%; translate:-50% -50%; animation-delay:0s; }
+#testing-tag { bottom:0; left:var(--rail); }
+#status.error { z-index:3; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:1ms !important; animation-delay:0s !important; transition:none !important; }
+}
+
+/* One clipped viewport per reel. The track is four cells high, with overflow
+   above and below, so percentage transforms stay aligned on window resize. */
+.reel.rolling { overflow:hidden; }
+.reel-track { position:absolute; inset:0; will-change:transform; }
+.reel-track > * { display:block; height:25%; width:100%; }
+.reel-track > .cell { display:grid; }
+.passing-symbol { object-fit:contain; opacity:.79; filter:blur(1.4px); }
+.rolling::after, .landed::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(#0011279c, transparent 22% 78%, #0011279c);
+}
+.landed::after { background:#8fffe9; animation:land .19s ease-out forwards; }
+@keyframes land { from {opacity:.22} to {opacity:0} }
+.anticipating .landed .cell:not(.scatter) { filter:brightness(.6); transition:filter .2s; }
+.anticipating .landed .scatter {
+  background:radial-gradient(ellipse,#61c7ff70,transparent 72%);
+}
+.anticipating .landed .scatter .art { animation:ice-pulse .65s ease-in-out infinite alternate; }
+@keyframes ice-pulse {
+  to { scale:1.06; filter:drop-shadow(0 0 .8vh #86deff) brightness(1.18); }
+}
+.anticipating .rolling:not(.spotlight) { opacity:.64; }
+.rolling.spotlight::after {
+  border:.38vh solid #bcefff;
+  background:linear-gradient(175deg,transparent 34%,#96e6ff57 49%,transparent 64%) 0 0 / 100% 240%;
+  box-shadow:inset 0 0 2vh #28b7ffe6, inset 0 0 .5vh white;
+  animation:ice-scan .85s ease-in-out infinite;
+}
+@keyframes ice-scan { from {background-position:0 100%} to {background-position:0 0} }
+/* Use the top of the active column as a short fluorescent light bar. */
+.reel.rolling.spotlight::before {
+  content:""; position:absolute; z-index:1; pointer-events:none;
+  inset:0 0 auto; width:100%; height:34%;
+  background:
+    radial-gradient(ellipse at 50% 0%, #fff 0 4%, #bff5ff 12%, transparent 54%) center top / 100% 16% no-repeat,
+    linear-gradient(90deg,transparent,#9deeff 12%,white 35% 65%,#9deeff 88%,transparent) center top / 94% .8vh no-repeat,
+    radial-gradient(ellipse at 50% 0%, #e8ffffed, #56ccff91 28%, #2691ff38 55%, transparent 72%);
+  mix-blend-mode:screen;
+  animation:reel-lamp 1.12s linear both;
+}
+@keyframes reel-lamp {
+  0%, 5%, 34%, 48%, 82%, 100% { opacity:0; }
+  10%, 27%, 52%, 72% { opacity:1; }
+}
+.scatter-burst {
+  position:fixed; width:0; height:0; z-index:9; pointer-events:none;
+  filter:drop-shadow(0 0 .025em #ffab00);
+}
+.scatter-burst span {
+  position:absolute; inset:0 auto auto 0; translate:-50% -50%;
+  width:.16em; aspect-ratio:1; background:linear-gradient(#fffde3 18%, #ffda40 54%, #ff8a00);
+  clip-path:polygon(50% 0, 63% 33%, 100% 38%, 72% 62%, 81% 100%, 50% 80%, 19% 100%, 28% 62%, 0 38%, 37% 33%);
+}
+.scatter-burst span:nth-child(3n) { width:.105em; background:#fff8c9; }
+.scatter-burst span:nth-child(3n+1) { width:.21em; }
+
